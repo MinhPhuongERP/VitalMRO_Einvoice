@@ -7,7 +7,13 @@ class AccountMoveLine(models.Model):
     x_classification_code = fields.Char(
         string="Classification Code", compute="_compute_classification_code", store=True
     )
-
+    x_sale_tax_amount = fields.Float(string="Sale Tax Amount")
+    x_service_tax_amount = fields.Float(string="Service Tax Amount")
+    x_tourism_tax_amount = fields.Float(string="Tourism Tax Amount")
+    x_high_value_goods_tax_amount = fields.Float(string="High Value Goods Tax Amount")
+    x_low_value_goods_tax_amount = fields.Float(string="Low Value Goods Tax Amount")
+    x_not_applicaple_tax_amount = fields.Float(string="Not Applicable Tax Amount")
+    x_tax_exemtion_amount = fields.Float(string="Tax Exemtion Amount")
     x_manual_classification_code = fields.Selection(
         string="Manual Classification Code",
         help="Use this if you want this invoice line have different Classification code",
