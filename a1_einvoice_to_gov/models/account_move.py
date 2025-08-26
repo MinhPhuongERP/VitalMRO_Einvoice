@@ -447,7 +447,7 @@ class AccountMove(models.Model):
             if move.state == "posted":
                 domain = [
                     ("debit_origin_id", "=", move.id),
-                    ("type", "=", "out_invoice"),
+                    ("move_type", "=", "out_invoice"),
                     "|",
                     ("x_type", "=", "debit-note"),
                     ("x_type", "=", False),
