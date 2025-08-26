@@ -9,6 +9,7 @@ import requests
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+
 from ...a1_einvoice_config.utils.const_params import api_url, share_url
 
 COUNTRY_CODE_MAP = {
@@ -839,7 +840,7 @@ class AccountMove(models.Model):
                 quantity=line.quantity,
                 partner=line.partner_id,
                 product=line.product_id,
-                is_refund=line.move_id.type in ("out_refund", "in_refund"),
+                is_refund=line.move_id.move_type in ("out_refund", "in_refund"),
             )
             taxes = taxes_data["taxes"]
             if taxes == []:
@@ -1109,7 +1110,7 @@ class AccountMove(models.Model):
                     type_code = "04"
                     is_invoice = True
             else:
-                if rec.type == "out_invoice":
+                if rec.move_type == "out_invoice":
                     type_code = "01"
                     is_invoice = True
                 else:
