@@ -517,7 +517,7 @@ class AccountMove(models.Model):
                 #       which may not have our x_type set, while excluding a specific type).
                 domain = [
                     ("reversed_entry_id", "=", move.id),
-                    ("type", "=", "out_refund"),
+                    ("move_type", "=", "out_refund"),
                     "|",
                     ("x_type", "=", "credit-note"),
                     ("x_type", "!=", "refund-note"),
