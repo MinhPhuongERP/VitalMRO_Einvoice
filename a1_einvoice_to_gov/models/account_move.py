@@ -738,24 +738,18 @@ class AccountMove(models.Model):
             )
         return where_string, param
 
-    def generate_line_tax_payload(self, tax_type, schemeID, taxable_amount, line):
-        amount = getattr(line, tax_type, 0.0)
+
+    def generate_line_tax_payload(self, tax_type, schemeID, taxable_amount, amount):
         currency_code = self.currency_id.display_name
         tax_section = {}
         if amount or tax_type == "x_tax_exemtion_amount":
             tax_section.update(
                 {
                     "TaxableAmount": [
-                        {
-                            "_": taxable_amount,
-                            "currencyID": currency_code,
-                        }
+                        {"_": taxable_amount, "currencyID": currency_code}
                     ],
                     "TaxAmount": [
-                        {
-                            "_": amount,
-                            "currencyID": currency_code,
-                        }
+                        {"_": amount, "currencyID": currency_code}
                     ],
                     "TaxCategory": [
                         {
@@ -775,134 +769,170 @@ class AccountMove(models.Model):
                     ],
                 }
             )
-        if (
-                tax_type == "x_not_applicaple_tax_amount"
-                and tax_type == "x_tax_exemtion_amount"
-        ):
-            tax_amount = tax_section["TaxAmount"]
-            tax_amount[0]["_"] = 0
+
+        # If both “not applicable” and “exempt” are being considered, force 0 for “not applicable”
+        if tax_type == "x_not_applicaple_tax_amount" and tax_type == "x_tax_exemtion_amount":
+            tax_section["TaxAmount"][0]["_"] = 0
 
         if tax_type == "x_tax_exemtion_amount":
-            tax_category = tax_section["TaxCategory"]
-            tax_category[0]["TaxExemptionReason"] = [
+            tax_section["TaxCategory"][0]["TaxExemptionReason"] = [
                 {"_": self.x_exemption_reason or "NA"}
             ]
 
         if tax_section and amount != 0 or tax_type == "x_tax_exemtion_amount":
             return tax_section
         return
-
     def generate_tax_payload(self, line, taxable_amount=0):
-        result = []
-        tax_types = {
-            "x_tax_exemtion_amount": ["E", "EXE"],
-            "x_sale_tax_amount": ["01", "SST"],
-            "x_service_tax_amount": ["02", "SVT"],
-            "x_tourism_tax_amount": ["03", "OTH"],
-            "x_high_value_goods_tax_amount": ["04", "OTH"],
-            "x_low_value_goods_tax_amount": ["05", "OTH"],
-            "x_not_applicaple_tax_amount": ["06", "ZRE"],
+    """Builds TaxSubtotal blocks for either a single line or the whole invoice.
+
+    When line is provided:
+        - Use the line’s taxes (compute_all) to produce amounts by our custom tax types.
+        - taxable_amount defaults to line.price_subtotal
+    When line is False:
+        - Aggregate across all invoice lines.
+        - taxable_amount defaults to self.amount_untaxed
+    """
+    result = []
+
+    # Map our custom fields to (TaxCategory.ID, TaxScheme.ID)
+    tax_types = {
+        "x_tax_exemtion_amount": ["E", "EXE"],
+        "x_sale_tax_amount": ["01", "SST"],
+        "x_service_tax_amount": ["02", "SVT"],
+        "x_tourism_tax_amount": ["03", "OTH"],
+        "x_high_value_goods_tax_amount": ["04", "OTH"],
+        "x_low_value_goods_tax_amount": ["05", "OTH"],
+        "x_not_applicaple_tax_amount": ["06", "ZRE"],
+    }
+
+    # Helper to compute amounts for ONE move line
+    def amounts_by_type_for_line(aml):
+        amounts = {
+            "x_tax_exemtion_amount": 0.0,
+            "x_sale_tax_amount": 0.0,
+            "x_service_tax_amount": 0.0,
+            "x_tourism_tax_amount": 0.0,
+            "x_high_value_goods_tax_amount": 0.0,
+            "x_low_value_goods_tax_amount": 0.0,
+            "x_not_applicaple_tax_amount": 0.0,
         }
-        if line:
-            taxable_amount = line.price_subtotal
-        else:
-            taxable_amount = self.amount_untaxed
-        for tax_type, schemeID in tax_types.items():
-            lines_to_process = [line] if line else self.invoice_line_ids
+        if not aml.tax_ids:
+            return amounts
 
-            for current_line in lines_to_process:
+        taxes_data = aml.tax_ids.compute_all(
+            currency=aml.move_id.currency_id,
+            price_unit=aml.price_unit,
+            quantity=aml.quantity,
+            partner=aml.partner_id,
+            product=aml.product_id,
+            is_refund=aml.move_id.move_type in ("out_refund", "in_refund"),
+        )
+        for t in taxes_data.get("taxes", []):
+            tax = self.env["account.tax"].browse(t["id"])
+            tax_type_code = tax.x_my_tax_type  # e.g. "01", "02", "E", etc.
+            # Map the custom code to our bucket key
+            if tax_type_code == "E":
+                key = "x_tax_exemtion_amount"
+            elif tax_type_code == "01":
+                key = "x_sale_tax_amount"
+            elif tax_type_code == "02":
+                key = "x_service_tax_amount"
+            elif tax_type_code == "03":
+                key = "x_tourism_tax_amount"
+            elif tax_type_code == "04":
+                key = "x_high_value_goods_tax_amount"
+            elif tax_type_code == "05":
+                key = "x_low_value_goods_tax_amount"
+            elif tax_type_code == "06":
+                key = "x_not_applicaple_tax_amount"
+            else:
+                key = None
 
-                tax_line = self.generate_line_tax_payload(
-                    tax_type=tax_type,
-                    schemeID=schemeID,
-                    taxable_amount=taxable_amount,
-                    line=current_line,
-                )
+            if key:
+                amounts[key] += t.get("amount", 0.0)
+        return amounts
 
-                # Add to result if tax line was generated
-                if tax_line:
-                    result.append(tax_line)
+    # Single line mode
+    if line:
+        taxable_amount = line.price_subtotal
+        amounts = amounts_by_type_for_line(line)
+        for tax_type, scheme_ids in tax_types.items():
+            tax_line = self.generate_line_tax_payload(
+                tax_type=tax_type,
+                schemeID=scheme_ids,
+                taxable_amount=taxable_amount,
+                amount=amounts.get(tax_type, 0.0),
+            )
+            if tax_line:
+                result.append(tax_line)
         return result
+
+    # Invoice (whole document) mode
+    taxable_amount = self.amount_untaxed
+    totals = {
+        k: 0.0
+        for k in [
+            "x_tax_exemtion_amount",
+            "x_sale_tax_amount",
+            "x_service_tax_amount",
+            "x_tourism_tax_amount",
+            "x_high_value_goods_tax_amount",
+            "x_low_value_goods_tax_amount",
+            "x_not_applicaple_tax_amount",
+        ]
+    }
+    for aml in self.invoice_line_ids.filtered(lambda l: not l.display_type and not l.tax_line_id):
+        line_amounts = amounts_by_type_for_line(aml)
+        for k, v in line_amounts.items():
+            totals[k] += v
+
+    for tax_type, scheme_ids in tax_types.items():
+        tax_line = self.generate_line_tax_payload(
+            tax_type=tax_type,
+            schemeID=scheme_ids,
+            taxable_amount=taxable_amount,
+            amount=totals.get(tax_type, 0.0),
+        )
+        if tax_line:
+            result.append(tax_line)
+    return result
 
     def prepare_invoice_line(self):
         dict_line = []
-        invoice_sale_tax_amount = 0
-        invoice_service_tax_amount = 0
-        invoice_tourism_tax_amount = 0
-        invoice_high_value_goods_tax_amount = 0
-        invoice_low_value_goods_tax_amount = 0
-
         currency_code = self.currency_id.display_name
-        for line in self.invoice_line_ids:
-            taxes_data = line.tax_ids.compute_all(
-                currency=line.move_id.currency_id,
-                price_unit=line.price_unit,
-                quantity=line.quantity,
-                partner=line.partner_id,
-                product=line.product_id,
-                is_refund=line.move_id.move_type in ("out_refund", "in_refund"),
-            )
-            taxes = taxes_data["taxes"]
-            if taxes == []:
-                line.x_sale_tax_amount = 0
-                line.x_sale_tax_amount = 0
-                line.x_service_tax_amount = 0
-                line.x_tourism_tax_amount = 0
-                line.x_high_value_goods_tax_amount = 0
-                line.x_low_value_goods_tax_amount = 0
-            else:
-                for tax in taxes_data["taxes"]:
-                    tax_data = self.env["account.tax"].browse(tax["id"])
-                    tax_type = tax_data.x_my_tax_type
-                    tax_amount = tax["amount"]
-                    if tax_type == "01":
-                        line.x_sale_tax_amount = tax_amount
-                        invoice_sale_tax_amount += tax_amount
-                    elif tax_type == "02":
-                        line.x_service_tax_amount = tax_amount
-                        invoice_service_tax_amount += tax_amount
-                    elif tax_type == "03":
-                        line.x_tourism_tax_amount = tax_amount
-                        invoice_tourism_tax_amount += tax_amount
-                    elif tax_type == "04":
-                        line.x_high_value_goods_tax_amount = tax_amount
-                        invoice_high_value_goods_tax_amount += tax_amount
-                    elif tax_type == "05":
-                        line.x_low_value_goods_tax_amount = tax_amount
-                        invoice_low_value_goods_tax_amount += tax_amount
-            line_tax_amount = (
-                    line.price_subtotal * sum(t["amount"] for t in line.tax_ids) / 100
-            )
+
+        for line in self.invoice_line_ids.filtered(lambda l: not l.display_type and not l.tax_line_id):
+            # Compute the correct tax for the line
+            line_tax_amount = line.currency_id.round((line.price_total or 0.0) - (line.price_subtotal or 0.0))
+
+            # Determine product code
             if not self.x_is_consolidate_invoice:
-                if line.x_manual_classification_code:
+                if getattr(line, "x_manual_classification_code", False):
                     product_code = line.x_manual_classification_code
                 else:
-                    product_code = line.x_classification_code
+                    product_code = getattr(line, "x_classification_code", False) or "004"
             else:
-                product_code = '004'
+                product_code = "004"
+
             item_data = {
                 "ID": [{"_": str(line.id)}],
-                # Optional
                 "InvoicedQuantity": [{"_": line.quantity, "unitCode": "C62"}],
-                # Mandatory
                 "LineExtensionAmount": [
                     {"_": line.price_subtotal, "currencyID": currency_code}
                 ],
                 "TaxTotal": [
-                    {  # Mandatory
+                    {
                         "TaxAmount": [{"_": line_tax_amount, "currencyID": currency_code}],
                         "TaxSubtotal": self.generate_tax_payload(
-                            line,
-                            taxable_amount=line.price_subtotal,
+                            line, taxable_amount=line.price_subtotal
                         ),
                     }
                 ],
                 "Item": [
                     {
                         "CommodityClassification": [
-                            {  # Mandatory
+                            {
                                 "ItemClassificationCode": [
-                                    # Since this is the consolidate invoice the type will always be ''
                                     {"_": product_code, "listID": "CLASS"}
                                 ]
                             }
@@ -911,15 +941,14 @@ class AccountMove(models.Model):
                     }
                 ],
                 "Price": [
-                    {"PriceAmount": [{"_": line.price_unit, "currencyID": currency_code}], }
+                    {"PriceAmount": [{"_": line.price_unit, "currencyID": currency_code}]}
                 ],
                 "ItemPriceExtension": [
-                    {"Amount": [{"_": line.price_subtotal, "currencyID": currency_code}], }
+                    {"Amount": [{"_": line.price_subtotal, "currencyID": currency_code}]}
                 ],
             }
             dict_line.append(item_data)
         return dict_line
-
     def create_json_data(self, type_code, is_invoice=True):
         """
         usage: prepare data in order up to MyInvois portal
@@ -1025,22 +1054,14 @@ class AccountMove(models.Model):
         return data
 
     def compute_tax_amount(self, include_tax=True):
-        """
-        usage: compute amount include tax or not
-        return: amount
-        """
-        total_tax_amount = 0
-        total_amount = 0
-        for line in self.invoice_line_ids:
-            line_tax_amount = (
-                    line.price_subtotal * sum(t["amount"] for t in line.tax_ids) / 100
-            )
-            total_tax_amount += line_tax_amount
-            total_amount += line.price_subtotal + line_tax_amount
-        if not include_tax:
-            return total_tax_amount
-        else:
-            return total_amount
+        """Return total tax (if include_tax=False) or total incl. tax (if include_tax=True)."""
+        total_tax_amount = 0.0
+        total_amount_incl = 0.0
+        for line in self.invoice_line_ids.filtered(lambda l: not l.display_type and not l.tax_line_id):
+            line_tax = (line.price_total or 0.0) - (line.price_subtotal or 0.0)
+            total_tax_amount += line_tax
+            total_amount_incl += (line.price_subtotal or 0.0) + line_tax
+        return total_amount_incl if include_tax else total_tax_amount
 
     def post_invoice_api(self, api_url, base64_str, access_token):
         """
