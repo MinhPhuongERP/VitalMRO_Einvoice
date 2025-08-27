@@ -39,7 +39,7 @@ class CreateConsolidateInvoice(models.TransientModel):
                 }))
 
         invoice = self.env['account.move'].create({
-            'type': 'out_invoice',
+            'move_type': 'out_invoice',
             'partner_id': partner_id,
             'invoice_date': fields.Date.context_today(self),
             'invoice_line_ids': invoice_lines,
