@@ -141,14 +141,14 @@
             </xpath>
 <!--                                    attrs="{'invisible' : ['|',('x_is_bill_e_invoice_received', '=', True),  '|',('x_einvoice_state', '=', 'valid'),  ('state', '!=', 'posted')]}"-->
 
-            <xpath expr="//button[@name='action_post']" position="after">
-                <button
-                        name="action_create_consolidate_invoice"
-                        string="Create Consolidate Invoice"
-                        type="object"
-                        class="oe_highlight"
-                />
-            </xpath>
+            <!-- <xpath expr="//button[@name='action_post']" position="after"> -->
+            <!--     <button -->
+            <!--             name="action_create_consolidate_invoice" -->
+            <!--             string="Create Consolidate Invoice" -->
+            <!--             type="object" -->
+            <!--             class="oe_highlight" -->
+            <!--     /> -->
+            <!-- </xpath> -->
             <xpath expr="//button[@name='action_post']" position="after">
                 <button
                         name="action_adjustment_bill"
