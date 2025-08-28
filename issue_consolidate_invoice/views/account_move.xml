@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+	<record
+		id="view_invoice_list_consolidate_einvoice_inherit" model="ir.ui.view">
+		<field name="name">account.invoice.list.consolidate.einvoice.inherit</field>
+		<field name="model">account.move</field>
+		<field name="inherit_id" ref="account.view_move_form" />
+		<field name="priority">25</field>
+		<field name="arch" type="xml">
+			<xpath
+				expr="//button[@name='action_submit']" position="replace">
+				<button
+					name="action_submit"
+					string="Send E-invoice"
+					class="oe_highlight"
+					type="object"
+					invisible="x_einvoice_state in ['submit', 'valid'] or state != 'posted' or x_original_consolidate"
+				/>
+			</xpath>
+
+			<xpath
+				expr="//button[@name='action_open_wizard_cancel_reason' ]"
+				position="replace">
+				<button
+					name="action_open_wizard_cancel_reason"
+					string="Cancel E-invoice"
+					type="object"
+					invisible="x_einvoice_state
+					!='valid' or x_original_consolidate"
+				/>
+			</xpath>
+			<xpath
+				expr="//button[@name='action_adjustment_invoice' ]"
+				position="replace">
+				<button
+					string="Adjustment Invoice"
+					name="action_adjustment_invoice"
+					type="object"
+					invisible="x_einvoice_state != 'valid' or move_type!='out_invoice' or debit_origin_id != False or reversed_entry_id != False or state== 'draft'"
+				/>
+			</xpath>
+
+			<xpath
+				expr="//button[@name='action_adjustment_bill' ]"
+				position="replace">
+				<button
+					name="action_adjustment_bill"
+					string="Adjustment Bill"
+					type="object"
+					invisible="x_einvoice_state != 'valid' or move_type!='in_invoice' or debit_origin_id != False or reversed_entry_id != False or state== 'draft'"
+				/>
+			</xpath>
+
+			<xpath
+				expr="//button[@name='action_send_email']" position="replace">
+				<button
+					name="action_send_email"
+					type="object"
+					string="Send email"
+					invisible="x_einvoice_state != 'valid' or x_original_consolidate"
+				/>
+
+			</xpath>
+			<xpath expr="//field[@name='x_einvoice_state' ]"
+				position="after">
+
+				<field name="x_original_consolidate" widget="many2many_tags" />
+			</xpath>
+		</field>
+	</record>
+
+</odoo>
+
