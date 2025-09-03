@@ -351,7 +351,7 @@ class ConsolidateInvoice(models.Model):
                     if move_info.state != 'posted':
                         continue
 
-                    consolidate_lines_data[move_info.name[-4:]] = move_info.line_ids.ids
+                    consolidate_lines_data[move_info.name[-4:]] = move_info.invoice_line_ids.ids
                 # Sort the consolidate_lines_data by key (receipt_uuid), still unsequenced by line order
                 # Example after sorting:
                 # {
@@ -477,7 +477,8 @@ class ConsolidateInvoice(models.Model):
                     }
                     account_move_line_instance = self.env["account.move.line"]
                     for id in move_ids:
-                        line_data = account_move_line_instance.browse(id)
+                        line_data = account_move_line_instance.search([("id", "=", id)], limit=1)
+                        # line_data = account_move_line_instance.browse(id)
                         discounted_price_unit = line_data.price_unit * (
                             1 - (line_data.discount or 0.0) / 100.0
                         )
@@ -485,9 +486,9 @@ class ConsolidateInvoice(models.Model):
                         currency_code = line_data.currency_id.display_name
                         if currency_code != "MYR":
                             inverse_rate = line_data.move_id.currency_id.rate
-                            line_price_unit = line_data.price_unit / inverse_rate
-                            line_price_subtotal = line_data.price_subtotal / inverse_rate
-                            line_price_total = line_data.price_total / inverse_rate
+                            line_price_unit = line_data.price_unit * inverse_rate
+                            line_price_subtotal = line_data.price_subtotal* inverse_rate
+                            line_price_total = line_data.price_total * inverse_rate
                         else: 
                             line_price_unit = line_data.price_unit
                             line_price_subtotal = line_data.price_subtotal
@@ -1274,7 +1275,7 @@ class ConsolidateInvoice(models.Model):
                 "name": name,
                 "error_code": error_code,
                 "data": json_data,
-                "e_consolidate_invoice_id": e_invoice_id,
+                "e_invoice_id": e_invoice_id,
             }
         )
 

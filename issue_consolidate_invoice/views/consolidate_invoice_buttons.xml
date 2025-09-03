@@ -13,18 +13,16 @@
 							type="object"
 							class="oe_stat_button btn-primary"
 							icon="fa-file-text-o"
+							string="Selected Bill"
 							attrs="{'invisible': [('x_type', '!=', 'out_invoice')]}">
-							<field name="move_ids" widget="statinfo"
-								string="Selected Invoices" />
 						</button>
 
 						<button name="action_open_account_moves"
 							type="object"
 							class="oe_stat_button btn-primary"
 							icon="fa-file-text-o"
+							string="Selected Bills"
 							attrs="{'invisible': [('x_type', '!=', 'in_invoice')]}">
-							<field name="move_ids" widget="statinfo"
-								string="Selected Bills" />
 						</button>
 					</div>
 				</xpath>
@@ -34,9 +32,8 @@
 						type="object"
 						class="oe_stat_button btn-primary"
 						icon="fa-credit-card"
-						attrs="{'invisible': [('x_type', '!=', 'self-bill-credit-note')]}">
-						<field name="move_ids" widget="statinfo"
-							string="Self-billed Credit Note" />
+						attrs="{'invisible': [('x_type', '!=', 'self-bill-credit-note')]}"
+						string="Self-billed Credit Note">
 					</button>
 				</xpath>
 
@@ -45,9 +42,8 @@
 						type="object"
 						class="oe_stat_button btn-primary"
 						icon="fa-credit-card"
-						attrs="{'invisible': [('x_type', '!=', 'self-bill-debit-note')]}">
-						<field name="move_ids" widget="statinfo"
-							string="Self-billed Debit Note" />
+						attrs="{'invisible': [('x_type', '!=', 'self-bill-debit-note')]}"
+						string="Self-billed Debit Note">
 					</button>
 				</xpath>
 
@@ -56,9 +52,8 @@
 						type="object"
 						class="oe_stat_button btn-primary"
 						icon="fa-credit-card"
-						attrs="{'invisible': [('x_type', '!=', 'self-bill-refund-note')]}">
-						<field name="move_ids" widget="statinfo"
-							string="Self-billed Refund Note" />
+						attrs="{'invisible': [('x_type', '!=', 'self-bill-refund-note')]}"
+						string="Self-billed Refund Note">
 					</button>
 				</xpath>
 
@@ -67,9 +62,8 @@
 						type="object"
 						class="oe_stat_button btn-primary"
 						icon="fa-credit-card"
-						attrs="{'invisible': [('x_type', '!=', 'credit-note')]}">
-						<field name="move_ids" widget="statinfo"
-							string="Credit Note" />
+						attrs="{'invisible': [('x_type', '!=', 'credit-note')]}"
+						string="Credit Note">
 					</button>
 				</xpath>
 
@@ -78,9 +72,8 @@
 						type="object"
 						class="oe_stat_button btn-primary"
 						icon="fa-credit-card"
-						attrs="{'invisible': [('x_type', '!=', 'debit-note')]}">
-						<field name="move_ids" widget="statinfo"
-							string="Debit Note" />
+						attrs="{'invisible': [('x_type', '!=', 'debit-note')]}"
+						string="Debit Note">
 					</button>
 				</xpath>
 
