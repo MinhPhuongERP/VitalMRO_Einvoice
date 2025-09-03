@@ -393,7 +393,7 @@ class ConsolidateInvoice(models.Model):
                     if move_info.state != 'posted':
                         continue
 
-                    consolidate_lines_data[move_info.name[-4:]] = move_info.invoice_line_ids.ids
+                    consolidate_lines_data[move_info.name[-3:]] = move_info.invoice_line_ids.ids
                 # Sort the consolidate_lines_data by key (receipt_uuid), still unsequenced by line order
                 # Example after sorting:
                 # {
