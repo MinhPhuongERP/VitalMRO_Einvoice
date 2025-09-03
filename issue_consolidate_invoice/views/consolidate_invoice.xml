@@ -69,44 +69,23 @@
 							string="Issue Date" />
 						<field
 							name="x_type" />
-
-						<field name="move_ids"
+						<field name="move_invoice_ids"
 							string="Invoices"
-							domain="[('state', '=', 'posted'), ('move_type', '=', 'out_invoice'), ('x_original_consolidate', '=', False), ('e_invoice_type_code', '=', '01'),('x_type', 'not in', [
-							     'self-bill-refund-note',
-							     'self-bill-debit-note',
-							     'self-bill-credit-note',
-							     'credit-note',
-							     'debit-note',
-							     'refund-note'
-							 ])]"
+							domain="[('state', '=', 'posted'), ('move_type', '=', 'out_invoice'), ('x_original_consolidate', '=', False), ('e_invoice_type_code', '=', '01'),('debit_origin_id', '=', False)]"
 							widget="many2many_tags"
 							attrs="{
-         'required': [('x_type', '!=', 'bulk-credit-note')],
-         'invisible': [('x_type', 'not in', ['out_invoice'])]
-       }" />
+        'required': [('x_type', '!=', 'bulk-credit-note')],
+        'invisible': [('x_type', 'not in', ['out_invoice'])]
+    }"
+						/>
 
-						<field name="move_ids"
+						<field name="move_bill_ids"
 							string="Bills"
 							domain="[('state', '=', 'posted'), ('move_type', '=', 'in_invoice'), ('x_original_consolidate', '=', False)]"
 							widget="many2many_tags"
 							attrs="{
-         'required': [('x_type', '!=', 'bulk-credit-note')],
-         'invisible': [('x_type', 'not in', ['in_invoice'])]
-       }" />
-
-						<field
-							name="move_ids"
-							string="Adjustment Moves"
-							widget="many2many_tags"
-							domain="[('x_type', '=', x_type)]"
-							attrs="{
         'required': [('x_type', '!=', 'bulk-credit-note')],
-        'invisible': [('x_type', 'in', [
-            'out_invoice',
-            'in_invoice',
-            'bulk-credit-note'
-        ])]
+        'invisible': [('x_type', 'not in', ['in_invoice'])]
     }"
 						/>
 
@@ -117,6 +96,16 @@
 							attrs="{
          'invisible': [('x_type', 'not in', ['refund-note','debit-note','credit-note','self-bill-refund-note','self-bill-debit-note','self-bill-credit-note'])]
        }" />
+						<field name="adjustment_move_ids"
+							string="Adjustment Moves"
+							widget="many2many_tags"
+							domain="[('x_type', '=', x_type)]"
+							attrs="{
+        'required': [('x_type', '!=', 'bulk-credit-note')],
+        'invisible': [('x_type', 'in', ['out_invoice', 'in_invoice', 'bulk-credit-note'])]
+    }"
+						/>
+
 
 						<field
 							widget="many2many_tags"

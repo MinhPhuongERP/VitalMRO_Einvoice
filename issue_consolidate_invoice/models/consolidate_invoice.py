@@ -165,7 +165,29 @@ class ConsolidateInvoice(models.Model):
         "consolidate.invoice.line", "invoice_id", string="Adjustment Consolidate Lines"
     )
     x_is_end_of_month_consolidate = fields.Boolean()
+    move_invoice_ids = fields.Many2many(
+        "account.move",
+        "consolidate_invoice_move_invoice_rel",  # <-- relation table name
+        "consolidate_id",
+        "move_id",
+        string="Invoices"
+    )
 
+    move_bill_ids = fields.Many2many(
+        "account.move",
+        "consolidate_invoice_move_bill_rel",  # <-- different relation table
+        "consolidate_id",
+        "move_id",
+        string="Bills"
+    )
+
+    adjustment_move_ids = fields.Many2many(
+        "account.move",
+        "consolidate_invoice_adjustment_move_rel",  # <-- third relation
+        "consolidate_id",
+        "move_id",
+        string="Adjustment Moves"
+    )
     move_ids = fields.Many2many(
         "account.move",
         string="Invoices Line",
@@ -278,6 +300,26 @@ class ConsolidateInvoice(models.Model):
                     'move_ids': [(6, 0, move_over_ids.ids)],
                     'x_is_end_of_month_consolidate': True
                 })._calculate_lines_data()
+    @api.onchange('move_invoice_ids')
+    def _onchange_move_invoice_ids(self):
+        if self.move_invoice_ids:
+            self.move_ids = self.move_invoice_ids
+            self.move_bill_ids = [(5, 0, 0)]  # Clears
+            self.adjustment_move_ids = [(5, 0, 0)]
+
+    @api.onchange('move_bill_ids')
+    def _onchange_move_bill_ids(self):
+        if self.move_bill_ids:
+            self.move_ids = self.move_bill_ids
+            self.move_invoice_ids = [(5, 0, 0)]
+            self.adjustment_move_ids = [(5, 0, 0)]
+
+    @api.onchange('adjustment_move_ids')
+    def _onchange_adjustment_move_ids(self):
+        if self.adjustment_move_ids:
+            self.move_ids = self.adjustment_move_ids
+            self.move_invoice_ids = [(5, 0, 0)]
+            self.move_bill_ids = [(5, 0, 0)]
 
     @api.onchange('x_source_invoices_for_adjustment')
     def _onchange_original_invoice(self):
