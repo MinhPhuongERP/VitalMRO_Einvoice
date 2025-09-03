@@ -333,19 +333,6 @@ class AccountMove(models.Model):
     x_is_consolidate_invoice = fields.Boolean(
         string="Is Consolidate Invoice", default=False
     )
-    x_einvoice_state = fields.Char(
-        string="MyInvois State",
-        default="draft",
-        copy=False,
-        readonly=True,
-        help="""
-            Status of the invoice:
-            - Draft: Initial state, not yet submitted.
-            - Valid: e-invoice has been reviewed and accepted.
-            - Invalid: e-invoice was reviewed and rejected.
-            - Submit: The e-invoice has been submitted and is currently being processed.
-    """,
-    )
     x_my_einvoice_longid = fields.Char(string="LongId")
     x_my_einvoice_link_to_portal = fields.Char(string="Link to portal")
     x_client_provided_link = fields.Char(string="Client Provided Link")
@@ -418,6 +405,20 @@ class AccountMove(models.Model):
     )
     x_bill_refund_note_count = fields.Integer(
         string="Bill refund note count", compute="_compute_bill_refund_note_count"
+    )
+
+    x_einvoice_state = fields.Selection([
+        ('draft', 'Draft'),
+        ('submit', 'Submitted'),
+        ('valid', 'Valid'),
+        ('invalid', 'Invalid'),
+        ('cancel', 'Cancelled'),
+       ],    
+       string="MyInvois State",
+       default="draft",
+       copy=False,
+       readonly=True,
+       help="Status of the invoice…",
     )
 
     def _compute_bill_debit_note_count(self):

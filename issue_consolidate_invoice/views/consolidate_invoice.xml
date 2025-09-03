@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<record id="a1_einvoice_to_gov_account_view_move_tree_inherit" model="ir.ui.view">
+		<field name="name">a1.einvoice.to.gov.account.view.move.tree.inherit</field>
+		<field name="model">account.move</field>
+		<field name="inherit_id" ref="account.view_invoice_tree" />
+		<field name="arch" type="xml">
+			<xpath expr="//field[@name='name']" position="after">
+				<field name="partner_id" string="Customer Name" optional="show"></field>
+				<field name="date" string="Invoice Date" optional="show"></field>
+			</xpath>
+		</field>
+	</record>
+	<record
+		id="view_filter_invoice_for_consolidate_invoice" model="ir.ui.view">
+		<field name="name">filter.invoice.for.consolidate.invoice</field>
+		<field name="model">account.move</field>
+		<field name="inherit_id" ref="account.view_account_invoice_filter" />
+		<field name="arch" type="xml">
+			<xpath expr="//filter[@name='draft']" position="after">
+				<filter string="Invoices To Consolidate"
+					name="invoice_to_consolidate"
+					domain="['&amp;', '&amp;', ('move_type', '=', 'out_invoice'), ('state', '=', 'posted'), ('x_einvoice_state', '=', 'draft'), '|', ('partner_id.vat', '=', 'NA'), ('partner_id.identification_number', '=', 'NA')]"
+					help="Filter the invoices that haven't sent to portal and invoice that customer TIN and BRN/ID number is missing" />
+
+			</xpath>
+		</field>
+	</record>
+	<record
+		id="view_consolidate_invoice_form" model="ir.ui.view">
+		<field name="name">account.invoice.form</field>
+		<field name="model">consolidate.invoice</field>
+		<field name="arch" type="xml">
+			<form string="Invoice">
+				<header>
+					<button name="action_submit"
+						class="oe_highlight"
+						string="Send E-Invoice"
+						type="object"
+					/>
+					<button
+						name="action_open_wizard_cancel_reason"
+						string="Cancel E-Invoice"
+						type="object"
+					/>
+					<button
+						string="Create Adjustment Invoice"
+						name="action_create_bulk_adjustment_invoice"
+						type="object"
+					/>
+					<field
+						name="x_einvoice_state" widget="statusbar"
+						statusbar_visible="draft,submit,valid,invalid,cancel"
+						statusbar_colors='{"draft":"grey","submit":"blue","valid":"green","invalid":"red","cancel":"dark"}' />
+
+				</header>
+				<sheet>
+					<div class="oe_title">
+						<h1>
+							<field name="name"
+								placeholder="Invoice Number" />
+						</h1>
+					</div>
+					<group>
+						<field name="partner_id" string="Customer"
+							force_save="1" />
+						<field
+							name="x_date"
+							string="Issue Date" />
+						<field
+							name="x_type" />
+						<field name="move_ids"
+							string="Invoices"
+							domain="[('state', '=', 'posted'),('move_type', '=', 'out_invoice'),('x_original_consolidate', '=', False)]"
+							widget="many2many_tags"
+							attrs="{
+         'required': [('x_type', '!=', 'bulk-credit-note')],
+         'invisible': [('x_type', 'in', ['bulk-credit-note','refund-note','debit-note','credit-note','out_invoice','self-bill-refund-note','self-bill-debit-note','self-bill-credit-note'])]
+       }" />
+
+						<field
+							name="move_ids"
+							string="Bills" widget="many2many_tags"
+							domain="[('move_type', '=', 'in_invoice'), ('state', '=', 'posted'),('x_original_consolidate', '=', False)]"
+							attrs="{
+         'required': [('x_type', '!=', 'bulk-credit-note')],
+         'invisible': [('x_type', 'in', ['bulk-credit-note','refund-note','debit-note','credit-note','out_invoice','self-bill-refund-note','self-bill-debit-note','self-bill-credit-note'])]
+       }" />
+						<field
+							name="x_original_consolidate"
+							string="Original Consolidate"
+							domain="[('x_type', 'in', ['out_invoice', 'in_invoice'])]"
+							attrs="{
+         'invisible': [('x_type', 'not in', ['refund-note','debit-note','credit-note','self-bill-refund-note','self-bill-debit-note','self-bill-credit-note'])]
+       }" />
+						<field
+							name="move_ids"
+							string="Adjustment Moves"
+							widget="many2many_tags"
+							domain="[('x_type', '=', x_type)]"
+							attrs="{
+	 'required': [('x_type', '!=', 'bulk-credit-note')],
+         'invisible': [('x_type', 'in', ['out_invoice','in_invoice','bulk-credit-note'])]
+       }" />
+						<field
+							widget="many2many_tags"
+							name="x_source_invoices_for_adjustment"
+							attrs="{'invisible': [('x_type', '!=', 'bulk-credit-note')]}" />
+					</group>
+					<notebook>
+
+						<page string="Consolidate Lines"
+							name="x_consolidate_line_ids">
+							<field readonly="0" mode="tree"
+								name="x_consolidate_line_ids"
+								options="{'showFieldSelector': true}"
+								force_save="1"
+								widget="one2many_list">
+								<tree string="Invoice Lines">
+									<control select="true"></control>
+									<field
+										name="classification_code"
+										optional="show"></field>
+									<field name="description"
+										optional="show"></field>
+									<field name="quantity"
+										optional="show"></field>
+									<field name="currency_id"
+										optional="hide"></field>
+									<field name="price_unit"
+										optional="show"></field>
+									<field name="discount"
+										optional="show"></field>
+									<field
+										name="x_sale_tax_amount"
+										optional="hide"></field>
+									<field
+										name="x_service_tax_amount"
+										optional="hide"></field>
+									<field
+										name="x_tourism_tax_amount"
+										optional="hide"></field>
+									<field
+										name="x_high_value_goods_tax_amount"
+										optional="hide"></field>
+									<field
+										name="x_low_value_goods_tax_amount"
+										optional="hide"></field>
+									<field
+										name="x_not_applicaple_tax_amount"
+										optional="hide"></field>
+									<field
+										name="x_tax_exemtion_amount"
+										optional="hide"></field>
+									<field name="tax_rate"
+										optional="show"></field>
+									<field name="tax_amount"
+										optional="show"></field>
+									<field name="price_total"
+										optional="show"></field>
+								</tree>
+							</field>
+							<!--  Footer for calculate the total sum of
+							invoice-->
+							<div
+								class="o_account_invoice_totals mt16 mb8 float-end">
+								<field invisible="1"
+									name="currency_id"></field>
+								<table
+									class="o_list_amount_total text-end">
+									<tr>
+										<td>Untaxed Amount:</td>
+										<td
+											class="text-right">
+											<strong>
+												<field
+													name="consolidate_subtotal"
+													options="{'currency_field':'currency_id'}"
+													widget="monetary">
+												</field>
+											</strong>
+										</td>
+									</tr>
+									<tr>
+										<td>Tax:</td>
+										<td
+											class="text-right">
+											<field
+												name="consolidate_tax_amount"
+												options="{'currency_field':'currency_id'}"
+												widget="monetary"></field>
+										</td>
+									</tr>
+									<tr>
+										<td>
+											<h3>Total:</h3>
+										</td>
+										<td
+											class="o_amount_total text-right">
+											<h3>
+												<field
+													name="consolidate_price"
+													options="{'currency_field':'currency_id'}"
+													widget="monetary"></field>
+											</h3>
+										</td>
+									</tr>
+								</table>
+							</div>
+						</page>
+
+
+						<page string="Other Info" name="other_info">
+							<label for="company_id" string="Company" />
+							<field name="company_id" />
+						</page>
+
+						<page string="MyInvois" name="my_invois">
+							<group>
+								<group>
+									<field
+										name="x_display_tax_exemption_reason"
+										invisible="1" />
+									<field
+										name="x_custom_form_reference" />
+									<field
+										name="x_exemption_reason" />
+								</group>
+								<group>
+									<field
+										name="x_einvoice_state"
+										readonly="1" />
+									<field name="x_manual_check"
+										readonly="0" />
+									<field
+										name="x_my_einvoice_longid"
+										readonly="1" />
+									<field
+										name="x_my_einvoice_link_to_portal"
+										widget="url"
+										readonly="1" />
+									<field
+										name="x_client_provided_link"
+										widget="url" />
+									<field
+										name="x_submission_uid" />
+									<field
+										name="x_validation_time" />
+								</group>
+							</group>
+						</page>
+					</notebook>
+
+				</sheet>
+				<chatter />
+			</form>
+		</field>
+	</record>
+	<!-- List View (Tree View) -->
+	<record
+		id="view_consolidate_invoice_list" model="ir.ui.view">
+		<field name="name">consolidate.invoice.list</field>
+		<field name="model">consolidate.invoice</field>
+		<field name="arch" type="xml">
+			<tree string="Consolidate Invoice List">
+				<field name="name" string="Invoice Number" />
+				<field name="partner_id" string="Customer" />
+				<field name="x_date" string="Invoice Date" />
+				<field name="x_einvoice_state" string="E-Invoice State" />
+				<field name="consolidate_subtotal" string="Untaxed Amount" />
+				<field name="consolidate_tax_amount" string="Tax" />
+				<field name="consolidate_price" string="Total" />
+
+			</tree>
+		</field>
+	</record>
+
+	<!-- Action to load only the List View (Tree View) -->
+	<record
+		id="action_consolidate_invoice" model="ir.actions.act_window">
+		<field name="name">Consolidate Invoice</field>
+		<field name="res_model">consolidate.invoice</field>
+		<field name="view_mode">tree,form</field> <!-- Only List View -->
+		<field name="view_id" ref="view_consolidate_invoice_list" />
+		<field name="context">{'default_x_type': 'out_invoice'}</field>
+		<field name="domain">[('x_type', 'in', [ 'bulk-credit-note','out_invoice',
+			'refund-note','debit-note','credit-note' ])]</field>
+	</record>
+	<!-- Menu Item for 'Consolidate Invoice' under the Receivables menu -->
+	<menuitem
+		id="menu_consolidate_invoice"
+		name="Consolidate Invoice"
+		parent="account.menu_finance_receivables"
+		action="action_consolidate_invoice"
+		sequence="10" />
+</odoo>
+
