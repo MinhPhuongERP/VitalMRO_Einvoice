@@ -13,7 +13,7 @@
 							type="object"
 							class="oe_stat_button btn-primary"
 							icon="fa-file-text-o"
-							string="Selected Bill"
+							string="Selected Invoice"
 							attrs="{'invisible': [('x_type', '!=', 'out_invoice')]}">
 						</button>
 
