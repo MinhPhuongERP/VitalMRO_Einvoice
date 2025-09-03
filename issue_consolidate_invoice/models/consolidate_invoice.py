@@ -484,10 +484,10 @@ class ConsolidateInvoice(models.Model):
 
                         currency_code = line_data.currency_id.display_name
                         if currency_code != "MYR":
-                            inverse_rate = line_data.move_id.invoice_currency_rate
-                            line_price_unit = line_data.price_unit * inverse_rate
-                            line_price_subtotal = line_data.price_subtotal * inverse_rate
-                            line_price_total = line_data.price_total * inverse_rate
+                            inverse_rate = line_data.move_id.currency_id.rate
+                            line_price_unit = line_data.price_unit / inverse_rate
+                            line_price_subtotal = line_data.price_subtotal / inverse_rate
+                            line_price_total = line_data.price_total / inverse_rate
                         else: 
                             line_price_unit = line_data.price_unit
                             line_price_subtotal = line_data.price_subtotal
