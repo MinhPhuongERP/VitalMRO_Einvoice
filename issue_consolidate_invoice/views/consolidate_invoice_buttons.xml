@@ -6,110 +6,95 @@
 		<field name="inherit_id"
 			ref="issue_consolidate_invoice.view_consolidate_invoice_form" />
 		<field name="arch" type="xml">
-			<xpath expr="//div[@class='oe_title']" position="after">
-				<div class="oe_button_box" name="button_box">
+			<data>
+				<xpath expr="//div[@class='oe_title']" position="after">
+					<div class="oe_button_box" name="button_box">
+						<button name="action_open_account_moves"
+							type="object"
+							class="oe_stat_button btn-primary"
+							icon="fa-file-text-o"
+							attrs="{'invisible': [('x_type', '!=', 'out_invoice')]}">
+							<field name="move_ids" widget="statinfo"
+								string="Selected Invoices" />
+						</button>
+
+						<button name="action_open_account_moves"
+							type="object"
+							class="oe_stat_button btn-primary"
+							icon="fa-file-text-o"
+							attrs="{'invisible': [('x_type', '!=', 'in_invoice')]}">
+							<field name="move_ids" widget="statinfo"
+								string="Selected Bills" />
+						</button>
+					</div>
+				</xpath>
+
+				<xpath expr="//div[@name='button_box']" position="inside">
 					<button name="action_open_account_moves"
 						type="object"
 						class="oe_stat_button btn-primary"
-						icon="fa-file-text-o"
-						invisible="x_type != 'out_invoice'">
+						icon="fa-credit-card"
+						attrs="{'invisible': [('x_type', '!=', 'self-bill-credit-note')]}">
 						<field name="move_ids" widget="statinfo"
-							string="Selected Invoices" />
+							string="Self-billed Credit Note" />
 					</button>
+				</xpath>
+
+				<xpath expr="//div[@name='button_box']" position="inside">
 					<button name="action_open_account_moves"
 						type="object"
 						class="oe_stat_button btn-primary"
-						icon="fa-file-text-o"
-						invisible="x_type != 'in_invoice'">
+						icon="fa-credit-card"
+						attrs="{'invisible': [('x_type', '!=', 'self-bill-debit-note')]}">
 						<field name="move_ids" widget="statinfo"
-							string="Selected Bills" />
+							string="Self-billed Debit Note" />
 					</button>
-				</div>
-			</xpath>
-			<xpath
-				expr="//div[@name='button_box']" position="inside">
-				<button name="action_open_account_moves"
-					type="object"
-					class="oe_stat_button btn-primary"
-					icon="fa-credit-card"
-					invisible="x_type != 'self-bill-credit-note'">
-					<field name="move_ids" widget="statinfo"
-						string="Self-billed Credit Note" />
-				</button>
-			</xpath>
-			<xpath
-				expr="//div[@name='button_box']" position="inside">
-				<button name="action_open_account_moves"
-					type="object"
-					class="oe_stat_button btn-primary"
-					icon="fa-credit-card"
-					invisible="x_type != 'self-bill-debit-note'">
-					<field name="move_ids" widget="statinfo"
-						string="Self-billed Debit Note" />
-				</button>
+				</xpath>
 
-			</xpath>
-			<xpath
-				expr="//div[@name='button_box']" position="inside">
-				<button name="action_open_account_moves"
-					type="object"
-					class="oe_stat_button btn-primary"
-					invisible="x_type != 'self-bill-refund-note'"
-					icon="fa-credit-card">
-					<field name="move_ids" widget="statinfo"
-						string="Self-billed Refund Note" />
-				</button>
+				<xpath expr="//div[@name='button_box']" position="inside">
+					<button name="action_open_account_moves"
+						type="object"
+						class="oe_stat_button btn-primary"
+						icon="fa-credit-card"
+						attrs="{'invisible': [('x_type', '!=', 'self-bill-refund-note')]}">
+						<field name="move_ids" widget="statinfo"
+							string="Self-billed Refund Note" />
+					</button>
+				</xpath>
 
-			</xpath>
-			<xpath
-				expr="// div[@name='button_box' ]" position="inside">
-				<button name="action_open_account_moves"
-					type="object"
-					class="oe_stat_button btn-primary"
-					invisible="x_type != 'credit-note'"
-					icon="fa-credit-card">
-					<field name="move_ids" widget="statinfo"
-						string="Credit Note" />
-				</button>
+				<xpath expr="//div[@name='button_box']" position="inside">
+					<button name="action_open_account_moves"
+						type="object"
+						class="oe_stat_button btn-primary"
+						icon="fa-credit-card"
+						attrs="{'invisible': [('x_type', '!=', 'credit-note')]}">
+						<field name="move_ids" widget="statinfo"
+							string="Credit Note" />
+					</button>
+				</xpath>
 
+				<xpath expr="//div[@name='button_box']" position="inside">
+					<button name="action_open_account_moves"
+						type="object"
+						class="oe_stat_button btn-primary"
+						icon="fa-credit-card"
+						attrs="{'invisible': [('x_type', '!=', 'debit-note')]}">
+						<field name="move_ids" widget="statinfo"
+							string="Debit Note" />
+					</button>
+				</xpath>
 
-			</xpath>
-			<xpath
-				expr="// div[@name='button_box' ]" position="inside">
-				<button name="action_open_account_moves"
-					type="object"
-					class="oe_stat_button btn-primary"
-					invisible="x_type != 'debit-note'"
-					icon="fa-credit-card">
-					<field name="move_ids" widget="statinfo"
-						string="Debit Note" />
-				</button>
-
-
-			</xpath>
-			<xpath
-				expr="// div[@name='button_box' ]" position="inside">
-				<button name="action_open_account_moves"
-					type="object"
-					class="oe_stat_button btn-primary"
-					invisible="x_type != 'refund-note'"
-					icon="fa-credit-card">
-					<field name="move_ids" widget="statinfo"
-						string="Refund Note" />
-				</button>
-
-			</xpath>
-			<xpath
-				expr="// div[@name='button_box' ]" position="inside">
-				<button name="action_open_account_moves"
-					type="object"
-					class="oe_stat_button btn-primary"
-					invisible="x_type not in ['bulk-credit-note']"
-					icon="fa-credit-card">
-					<field name="move_ids" widget="statinfo"
-						string="Bulk Adjustment Invoice Note" />
-				</button>
-			</xpath>
+				<xpath expr="//div[@name='button_box']" position="inside">
+					<button name="action_open_account_moves"
+						type="object"
+						class="oe_stat_button btn-primary"
+						icon="fa-credit-card"
+						attrs="{'invisible': [('x_type', 'not in', ['bulk-credit-note'])]}">
+						<field name="move_ids" widget="statinfo"
+							string="Bulk Adjustment Invoice Note" />
+					</button>
+				</xpath>
+			</data>
 		</field>
 	</record>
 </odoo>

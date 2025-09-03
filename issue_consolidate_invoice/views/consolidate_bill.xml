@@ -20,7 +20,7 @@
 		<field name="model">consolidate.invoice</field>
 		<field name="arch" type="xml">
 
-			<list string="Consolidate Self-bill List">
+			<tree string="Consolidate Self-bill List">
 				<field name="name" string="Invoice Number" />
 				<field name="partner_id" string="Customer" />
 				<field name="x_date" string="Invoice Date" />
@@ -28,14 +28,14 @@
 				<field name="consolidate_subtotal" string="Untaxed Amount" />
 				<field name="consolidate_tax_amount" string="Tax" />
 				<field name="consolidate_price" string="Total" />
-			</list>
+			</tree>
 		</field>
 	</record>
 
 	<record id="action_consolidate_self_bill" model="ir.actions.act_window">
 		<field name="name">Consolidate Self-bill Invoice</field>
 		<field name="res_model">consolidate.invoice</field>
-		<field name="view_mode">list,form</field>
+		<field name="view_mode">tree,form</field>
 		<field name="view_id" ref="view_consolidate_bill_list" />
 		<field name="domain">[('x_type', 'in', [ 'in_invoice',
 			'self-bill-refund-note','self-bill-debit-note','self-bill-credit-note' ])]</field>
