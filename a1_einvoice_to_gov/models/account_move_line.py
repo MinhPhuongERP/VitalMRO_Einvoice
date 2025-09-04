@@ -5,7 +5,7 @@ class AccountMoveLine(models.Model):
     _inherit = "account.move.line"
 
     x_classification_code = fields.Char(
-        string="Classification Code", compute="_compute_classification_code", store=True
+        # string="Classification Code", compute="_compute_classification_code", store=True
     )
     x_sale_tax_amount = fields.Float(string="Sale Tax Amount")
     x_service_tax_amount = fields.Float(string="Service Tax Amount")
