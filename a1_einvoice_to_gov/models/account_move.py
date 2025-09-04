@@ -417,7 +417,7 @@ class AccountMove(models.Model):
        string="MyInvois State",
        default="draft",
        copy=False,
-       readonly=True,
+       readonly=False,
        help="Status of the invoice…",
     )
 
@@ -1170,11 +1170,7 @@ class AccountMove(models.Model):
                 )
             return {
                 "type": "ir.actions.client",
-                "tag": "display_notification",
-                "params": {
-                    "title": _("E-Invoice Sent"),
-                    "type": "success",
-                },
+                "tag": "reload",
             }
 
     def action_cancel(self):
