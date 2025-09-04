@@ -62,7 +62,7 @@ class ConsolidateInvoice(models.Model):
             ("refund-note", "Refund"),
             ("debit-note", "Debit Note"),
             ("credit-note", "Credit Note"),
-            ("bulk-credit-note", "Bulk Credit Note"),
+            # ("bulk-credit-note", "Bulk Credit Note"),
         ],
         string="Consolidate Type",
         required=1,
@@ -832,9 +832,14 @@ class ConsolidateInvoice(models.Model):
                     )
                 )
             return {
-                "type": "ir.actions.client",
-                "tag": "reload",
+                "type": "ir.actions.act_window",
+                "name": "Consolidated Invoice",
+                "view_mode": "form",
+                "res_model": self._name,
+                "res_id": rec.id,
+                "target": "current",
             }
+
 
     def format_key_value(self, data, indent=0):
         indent_space = "-" * indent

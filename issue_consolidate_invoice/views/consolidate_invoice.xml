@@ -43,11 +43,6 @@
 						string="Cancel E-Invoice"
 						type="object"
 					/>
-					<button
-						string="Create Adjustment Invoice"
-						name="action_create_bulk_adjustment_invoice"
-						type="object"
-					/>
 					<field
 						name="x_einvoice_state" widget="statusbar"
 						statusbar_visible="draft,submit,valid,invalid,cancel"
@@ -74,7 +69,6 @@
 							domain="[('state', '=', 'posted'), ('move_type', '=', 'out_invoice'), ('x_original_consolidate', '=', False), ('e_invoice_type_code', '=', '01'),('debit_origin_id', '=', False)]"
 							widget="many2many_tags"
 							attrs="{
-        'required': [('x_type', '!=', 'bulk-credit-note')],
         'invisible': [('x_type', 'not in', ['out_invoice'])]
     }"
 						/>
@@ -84,7 +78,6 @@
 							domain="[('state', '=', 'posted'), ('move_type', '=', 'in_invoice'), ('x_original_consolidate', '=', False)]"
 							widget="many2many_tags"
 							attrs="{
-        'required': [('x_type', '!=', 'bulk-credit-note')],
         'invisible': [('x_type', 'not in', ['in_invoice'])]
     }"
 						/>
@@ -101,16 +94,11 @@
 							widget="many2many_tags"
 							domain="[('x_type', '=', x_type)]"
 							attrs="{
-        'required': [('x_type', '!=', 'bulk-credit-note')],
-        'invisible': [('x_type', 'in', ['out_invoice', 'in_invoice', 'bulk-credit-note'])]
+        'invisible': [('x_type', 'in', ['out_invoice', 'in_invoice'])]
     }"
 						/>
 
 
-						<field
-							widget="many2many_tags"
-							name="x_source_invoices_for_adjustment"
-							attrs="{'invisible': [('x_type', '!=', 'bulk-credit-note')]}" />
 					</group>
 					<notebook>
 
@@ -288,7 +276,7 @@
 		<field name="view_mode">tree,form</field> <!-- Only List View -->
 		<field name="view_id" ref="view_consolidate_invoice_list" />
 		<field name="context">{'default_x_type': 'out_invoice'}</field>
-		<field name="domain">[('x_type', 'in', [ 'bulk-credit-note','out_invoice',
+		<field name="domain">[('x_type', 'in', [ 'out_invoice',
 			'refund-note','debit-note','credit-note' ])]</field>
 	</record>
 	<!-- Menu Item for 'Consolidate Invoice' under the Receivables menu -->
