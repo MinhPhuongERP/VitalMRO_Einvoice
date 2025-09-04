@@ -15,7 +15,7 @@
 					class="oe_highlight"
 					type="object"
 					attrs="{
-                  'invisible': ['|','|','|',
+                  'invisible': ['|','|',
                     ('x_einvoice_state','in',['submit','valid']),
                     ('state','!=','posted'),
                     ('x_original_consolidate','!=', False)

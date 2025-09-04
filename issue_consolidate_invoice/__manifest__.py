@@ -29,7 +29,7 @@
         "data/end_of_month_consolidate_invoice_sequence.xml",
         "views/consolidate_bill.xml",
         "views/consolidate_invoice_buttons.xml",
-        # "views/account_move.xml",
+        "views/account_move.xml",
         "views/res_company_view.xml",
     ],
     "installable": True,
