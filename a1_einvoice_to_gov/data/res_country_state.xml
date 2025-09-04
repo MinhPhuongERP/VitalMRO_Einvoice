@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<odoo>
-    <record id="state_my_jh" model="res.country.state">
-        <field name="name">Johor</field>
-        <field name="code">JH</field>
-        <field name="country_id" ref="base.my"/>
-    </record>
-</odoo>
