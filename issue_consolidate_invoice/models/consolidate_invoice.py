@@ -469,11 +469,8 @@ class ConsolidateInvoice(models.Model):
                     if is_single_sequence:
                         sequence_key = str(next(iter(sliced_dict)))
                     else:
-                        sequence_key = (
-                            str(next(iter(sliced_dict)))
-                            + " - "
-                            + str(next(reversed(sliced_dict)))
-                        )
+                        keys_list = list(sliced_dict.keys())
+                        sequence_key = f"{keys_list[0]} - {keys_list[-1]}"
                     for key, list_value in sliced_dict.items():
                         for value in list_value:
                             sequenced_dict_value.append(value)
