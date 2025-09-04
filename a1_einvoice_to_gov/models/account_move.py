@@ -1311,7 +1311,10 @@ class AccountMove(models.Model):
                                 "x_my_einvoice_link_to_portal": f"https://{share_url}/{self.x_submission_uid}/share/{json_result['longId']}",
                             }
                         )
-                        self.action_send_email()
+                        try:
+                            self.action_send_email()
+                        except Exception:
+                            pass
                     elif document_status == "Invalid":
                         self.write(
                             {
