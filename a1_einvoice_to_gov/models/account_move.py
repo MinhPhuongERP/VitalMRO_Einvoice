@@ -417,7 +417,7 @@ class AccountMove(models.Model):
        string="MyInvois State",
        default="draft",
        copy=False,
-       readonly=True,
+       readonly=False,
        help="Status of the invoice…",
     )
 
@@ -1170,11 +1170,7 @@ class AccountMove(models.Model):
                 )
             return {
                 "type": "ir.actions.client",
-                "tag": "display_notification",
-                "params": {
-                    "title": _("E-Invoice Sent"),
-                    "type": "success",
-                },
+                "tag": "reload",
             }
 
     def action_cancel(self):
@@ -1311,7 +1307,10 @@ class AccountMove(models.Model):
                                 "x_my_einvoice_link_to_portal": f"https://{share_url}/{self.x_submission_uid}/share/{json_result['longId']}",
                             }
                         )
-                        self.action_send_email()
+                        try:
+                            self.action_send_email()
+                        except Exception:
+                            pass
                     elif document_status == "Invalid":
                         self.write(
                             {
