@@ -69,6 +69,7 @@
 							domain="[('state', '=', 'posted'), ('move_type', '=', 'out_invoice'), ('x_einvoice_state', '=', 'draft'),  ('x_original_consolidate', '=', False), ('e_invoice_type_code', '=', '01'),('debit_origin_id', '=', False)]"
 							widget="many2many_tags"
 							attrs="{
+				'required': [('x_type', 'in', ['out_invoice'])],
         'invisible': [('x_type', 'not in', ['out_invoice'])]
     }"
 						/>
@@ -78,6 +79,7 @@
 							domain="[('state', '=', 'posted'), ('move_type', '=', 'in_invoice'),('x_einvoice_state', '=', 'draft'),   ('x_original_consolidate', '=', False)]"
 							widget="many2many_tags"
 							attrs="{
+			'required': [('x_type', 'in', ['in_invoice'])],
         'invisible': [('x_type', 'not in', ['in_invoice'])]
     }"
 						/>
@@ -87,17 +89,19 @@
 							string="Original Consolidate"
 							domain="[('x_type', 'in', ['out_invoice', 'in_invoice'])]"
 							attrs="{
-         'invisible': [('x_type', 'not in', ['refund-note','debit-note','credit-note','self-bill-refund-note','self-bill-debit-note','self-bill-credit-note'])]
-       }" />
+		'required': [('x_type', 'not in', ['out_invoice', 'in_invoice'])],
+		'invisible': [('x_type', 'not in', ['refund-note','debit-note','credit-note','self-bill-refund-note','self-bill-debit-note','self-bill-credit-note'])]
+	}" />
+
 						<field name="adjustment_move_ids"
 							string="Adjustment Moves"
 							widget="many2many_tags"
 							domain="[('x_type', '=', x_type),('x_einvoice_state', '=', 'draft') ]"
 							attrs="{
-        'invisible': [('x_type', 'in', ['out_invoice', 'in_invoice'])]
-    }"
+		'required': [('x_type', 'not in', ['out_invoice', 'in_invoice'])],
+		'invisible': [('x_type', 'in', ['out_invoice', 'in_invoice'])]
+	}"
 						/>
-
 
 					</group>
 					<notebook>
