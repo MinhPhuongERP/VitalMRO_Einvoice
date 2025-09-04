@@ -8,9 +8,8 @@
     "author": "A1",
     "category": "Accounting",
     "version": "13.0",
-    # "depends": ["base", "account_debit_note", "sale_management", "sale_stock", "point_of_sale", 'purchase',
-    #             "a1_einvoice_config", "account"],
-        "depends": ["base", "a1_einvoice_config",],   # always loaded
+    "depends": ["base", "account_debit_note", "sale_management", "sale_stock", "point_of_sale", 'purchase',
+                "a1_einvoice_config", "account"],
     "data": [
         # "security/ir.model.access.csv",
         # "data/einvoice_data.xml",

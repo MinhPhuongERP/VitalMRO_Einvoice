@@ -284,7 +284,7 @@ class AccountMove(models.Model):
 
     x_file_id = fields.Many2one(
         comodel_name="ir.attachment",
-        compute=lambda self: self._compute_linked_attachment_id("x_file_id", "x_file"),
+        # compute=lambda self: self._compute_linked_attachment_id("x_file_id", "x_file"),
         depends=["x_file"],
         copy=False,
         readonly=True,
@@ -388,23 +388,23 @@ class AccountMove(models.Model):
     )
     x_tax_exemtion_amount = fields.Float(string="Tax Exemtion Amount", default=0)
     x_invoice_credit_note_count = fields.Integer(
-        string="Invoice credit note count", compute="_compute_invoice_credit_note_count"
+        # string="Invoice credit note count", compute="_compute_invoice_credit_note_count"
     )
     x_invoice_debit_note_count = fields.Integer(
-        string="Invoice debit not count", compute="_compute_invoice_debit_note_count"
+        # string="Invoice debit not count", compute="_compute_invoice_debit_note_count"
     )
     x_invoice_refund_note_count = fields.Integer(
-        string="Invoice refund note count", compute="_compute_invoice_refund_note_count"
+        # string="Invoice refund note count", compute="_compute_invoice_refund_note_count"
     )
 
     x_bill_credit_note_count = fields.Integer(
-        string="Bill credit note count", compute="_compute_bill_credit_note_count"
+        # string="Bill credit note count", compute="_compute_bill_credit_note_count"
     )
     x_bill_debit_note_count = fields.Integer(
-        string="Bill debit not count", compute="_compute_bill_debit_note_count"
+        # string="Bill debit not count", compute="_compute_bill_debit_note_count"
     )
     x_bill_refund_note_count = fields.Integer(
-        string="Bill refund note count", compute="_compute_bill_refund_note_count"
+        # string="Bill refund note count", compute="_compute_bill_refund_note_count"
     )
 
     x_einvoice_state = fields.Selection([

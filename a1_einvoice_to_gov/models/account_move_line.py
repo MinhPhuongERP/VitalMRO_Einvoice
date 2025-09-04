@@ -17,7 +17,7 @@ class AccountMoveLine(models.Model):
     x_manual_classification_code = fields.Selection(
         string="Manual Classification Code",
         help="Use this if you want this invoice line have different Classification code",
-        compute="_compute_classification_code",
+        # compute="_compute_classification_code",
         default=False,
         selection=[
             ("001", "(001) Breastfeeding equipment "),
