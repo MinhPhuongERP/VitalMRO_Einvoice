@@ -66,7 +66,7 @@
 							name="x_type" />
 						<field name="move_invoice_ids"
 							string="Invoices"
-							domain="[('state', '=', 'posted'), ('move_type', '=', 'out_invoice'), ('x_original_consolidate', '=', False), ('e_invoice_type_code', '=', '01'),('debit_origin_id', '=', False)]"
+							domain="[('state', '=', 'posted'), ('move_type', '=', 'out_invoice'), ('x_einvoice_state', '=', 'draft'),  ('x_original_consolidate', '=', False), ('e_invoice_type_code', '=', '01'),('debit_origin_id', '=', False)]"
 							widget="many2many_tags"
 							attrs="{
         'invisible': [('x_type', 'not in', ['out_invoice'])]
@@ -75,7 +75,7 @@
 
 						<field name="move_bill_ids"
 							string="Bills"
-							domain="[('state', '=', 'posted'), ('move_type', '=', 'in_invoice'), ('x_original_consolidate', '=', False)]"
+							domain="[('state', '=', 'posted'), ('move_type', '=', 'in_invoice'),('x_einvoice_state', '=', 'draft'),   ('x_original_consolidate', '=', False)]"
 							widget="many2many_tags"
 							attrs="{
         'invisible': [('x_type', 'not in', ['in_invoice'])]
@@ -92,7 +92,7 @@
 						<field name="adjustment_move_ids"
 							string="Adjustment Moves"
 							widget="many2many_tags"
-							domain="[('x_type', '=', x_type)]"
+							domain="[('x_type', '=', x_type),('x_einvoice_state', '=', 'draft') ]"
 							attrs="{
         'invisible': [('x_type', 'in', ['out_invoice', 'in_invoice'])]
     }"
