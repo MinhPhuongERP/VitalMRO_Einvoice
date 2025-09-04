@@ -319,7 +319,7 @@ class AccountMove(models.Model):
         export_string_translation=False,
     )
     x_display_tax_exemption_reason = fields.Boolean(
-        compute="_compute_x_display_tax_exemption_reason",
+        # compute="_compute_x_display_tax_exemption_reason",
         string="Display Tax Exemption Reason",
         export_string_translation=False,
     )
