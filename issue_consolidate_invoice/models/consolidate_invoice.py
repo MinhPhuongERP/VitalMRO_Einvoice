@@ -267,14 +267,7 @@ class ConsolidateInvoice(models.Model):
             )
 
             if not api_config_id:
-                api_config_line_id = self.env["api.myinvoice.config.line"].search(
-                    [("company_id", "=", company.id)],
-                    limit=1,
-                )
-                if api_config_line_id:
-                    api_config_id = api_config_line_id.api_config_id
-                else:
-                    continue
+                continue
 
             # Search for e-invoices that meet the criteria
             today = date.today()
@@ -687,14 +680,7 @@ class ConsolidateInvoice(models.Model):
             )
 
             if not api_config_id:
-                api_config_line_id = self.env["api.myinvoice.config.line"].search(
-                    [("company_id", "=", company.id)],
-                    limit=1,
-                )
-                if api_config_line_id:
-                    api_config_id = api_config_line_id.api_config_id
-                else:
-                    continue
+                continue
 
             config_recall_times = api_config_id.recall_times
             # Check if recall time is 0 or not. If equal 0 set a fallback value equal 3
