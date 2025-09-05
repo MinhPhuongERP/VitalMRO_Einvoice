@@ -1314,14 +1314,15 @@ class ConsolidateInvoice(models.Model):
             return response.json()
 
     def create_einvoice_log(self, name, error_code, json_data, e_invoice_id):
-        self.env["api.myinvoice.log"].sudo().create(
-            {
-                "name": name,
-                "error_code": error_code,
-                "data": json_data,
-                "e_invoice_id": e_invoice_id,
-            }
-        )
+        return None
+        # self.env["api.myinvoice.log"].sudo().create(
+        #     {
+        #         "name": name,
+        #         "error_code": error_code,
+        #         "data": json_data,
+        #         "e_invoice_id": e_invoice_id,
+        #     }
+        # )
 
     def action_get_submission_detail(self):
         """
