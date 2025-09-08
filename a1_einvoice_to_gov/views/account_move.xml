@@ -194,7 +194,7 @@
 							<field name="x_custom_form_reference" />
 						</group>
 						<group>
-							<field name="x_einvoice_state" readonly="1" />
+							<field name="x_einvoice_state" readonly="0" />
 							<field name="x_manual_check" readonly="0" />
 							<field name="x_my_einvoice_longid"
 								readonly="1" />

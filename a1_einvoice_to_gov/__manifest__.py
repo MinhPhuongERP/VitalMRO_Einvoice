@@ -8,7 +8,7 @@
     "author": "A1",
     "category": "Accounting",
     "version": "14.0",
-    "depends": ["base", "account_debit_note", "sale_management", "sale_stock", "point_of_sale", 'purchase',
+    "depends": ["base", "a1_account_debit_note", "sale_management", "sale_stock", "point_of_sale", 'purchase',
                 "a1_einvoice_config", "account"],
     "data": [
         "security/ir.model.access.csv",

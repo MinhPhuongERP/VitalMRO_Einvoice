@@ -417,7 +417,7 @@ class AccountMove(models.Model):
        string="MyInvois State",
        default="draft",
        copy=False,
-       readonly=True,
+       readonly=False,
        help="Status of the invoice…",
     )
 
