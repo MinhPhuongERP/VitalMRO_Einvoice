@@ -622,7 +622,23 @@ class AccountMove(models.Model):
                 tax.x_my_tax_type == "E" for tax in move.invoice_line_ids.tax_ids
             )
             move.x_display_tax_exemption_reason = should_display
+    def get_cleaned_phone(self):
+        """
+        Return the phone number with special characters removed,
+        except the first character.
+        """
+        for move in self:
+            partner = move.partner_id
+            if not partner.phone or len(partner.phone) <= 1:
+                return partner.phone
 
+            first_char = partner.phone[0]
+            rest = partner.phone[1:]
+
+            allowed_digits = '0123456789'
+            cleaned_rest = ''.join(char for char in rest if char in allowed_digits)
+
+            return first_char + cleaned_rest
     def get_partner_info(self, partner, is_supplier=True, is_invoice=False):
         """
         usage:
@@ -631,6 +647,8 @@ class AccountMove(models.Model):
         params: partner, is_supplier
         return: partner's info
         """
+
+
 
         def get_address(partner):
             return (
@@ -711,7 +729,7 @@ class AccountMove(models.Model):
                         ],
                         "Contact": [
                             {
-                                "Telephone": [{"_": partner.phone}],
+                                "Telephone": [{"_": self.get_cleaned_phone()}],
                                 # Optional
                                 "ElectronicMail": [{"_": partner.email}],
                             }
