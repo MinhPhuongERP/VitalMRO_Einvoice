@@ -32,7 +32,7 @@
 					attrs="{
                   'invisible': ['|',
                     ('x_einvoice_state','!=','valid'),
-                    ('x_original_consolidate','!=', False)
+                    ('x_original_consolidate','!=', [])
                   ]
                 }" />
 			</xpath>
