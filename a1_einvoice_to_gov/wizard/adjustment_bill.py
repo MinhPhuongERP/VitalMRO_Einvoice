@@ -67,12 +67,18 @@ class AdjustmentBill(models.TransientModel):
             debit_move = account_debit_instance.create_debit()
             move_id = self.env["account.move"].browse(debit_move.get("res_id"))
             move_id.e_invoice_type_code = "13"
+            if move.x_is_import_good == True:
+                move_id.x_is_import_good = True
+                move_id.x_custom_import_form = move.x_custom_import_form
             move_id.x_type = "self-bill-debit-note"
             return self.open_new_bill(move_id=debit_move["res_id"])
 
         else:
             # use Odoo's built-in reverse helper to invert lines and balance the move
             reversed_moves = self.move_id._reverse_moves(default_values_list=[defaults])
+            if self.move_id.x_is_import_good == True:
+                reversed_moves.x_is_import_good = True
+                reversed_moves.x_custom_import_form = self.move_id.x_custom_import_form
             new_move = reversed_moves and reversed_moves[0]
 
         return self.open_new_bill(move_id=new_move.id)

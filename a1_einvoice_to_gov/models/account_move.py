@@ -2,7 +2,7 @@
 import base64
 import json
 import time
-from datetime import datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from hashlib import sha256
 
 import requests
@@ -407,6 +407,15 @@ class AccountMove(models.Model):
         string="Bill refund note count", compute="_compute_bill_refund_note_count"
     )
 
+    x_custom_import_form = fields.Char(
+        string="Reference Number of Customs Form"
+    )
+
+    x_is_import_good = fields.Boolean(
+        string="Is Import Good?",
+        compute="_compute_is_import_good",
+        store=True
+    )
     x_einvoice_state = fields.Selection([
         ('draft', 'Draft'),
         ('submit', 'Submitted'),
@@ -421,6 +430,12 @@ class AccountMove(models.Model):
        help="Status of the invoice…",
     )
 
+    @api.depends('invoice_line_ids.x_classification_code')
+    def _compute_is_import_good(self):
+        for record in self:
+            record.x_is_import_good = any(
+                line.x_classification_code == '034' for line in record.invoice_line_ids
+            )
     def _compute_bill_debit_note_count(self):
         """
         Calculates the number of related debit notes for each move.
@@ -972,7 +987,10 @@ class AccountMove(models.Model):
             "Invoice": [
                 {
                     "ID": [{"_": self.name}],
-                    "IssueDate": [{"_": str(self.invoice_date)[0:10]}],
+                    "IssueDate": [
+                        {"_": date.today().strftime("%Y-%m-%d")} if self.x_is_import_good
+                        else {"_": str(self.invoice_date)[0:10]}
+                    ],
                     "IssueTime": [
                         {"_": f"{str(datetime.now()).split(' ')[1].split('.')[0]}Z"}
                     ],
@@ -1024,6 +1042,38 @@ class AccountMove(models.Model):
                 }
             ],
         }
+        if self.x_is_import_good:
+            data["Invoice"][0]["AdditionalDocumentReference"] = [
+                {
+                  "ID": [
+                    {
+                      "_": self.x_custom_import_form if self.x_custom_import_form else ""
+                    }
+                  ],
+                  "DocumentType": [
+                    {
+                      "_": "CustomsImportForm"
+                    }
+                  ]
+                },
+            ]
+
+        if currency_code != "MYR":
+            currency_rate = self.env['res.currency.rate'].search([("currency_id", "=",self.currency_id.id), ("name", "=", self.invoice_date)])
+
+            if not currency_rate:
+                raise UserError(
+                    _(
+                        f"Missing exchange rate for {self.currency_id.display_name} on {self.invoice_date}. Please add a rate in Accounting → Configuration → Currencies."
+                    )
+                )
+            data["Invoice"][0]["TaxExchangeRate"] = [
+                {
+                    "SourceCurrencyCode": [{"_": currency_code}],
+                    "TargetCurrencyCode": [{"_": "MYR"}],
+                    "CalculationRate": [{"_": currency_rate.inverse_company_rate }],
+                }
+            ]
         data["Invoice"][0]["InvoiceLine"] = invoice_line_data
 
         # type 02, 03, 12, 13 is debit note or credit note
