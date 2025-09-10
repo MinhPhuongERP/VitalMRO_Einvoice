@@ -1500,7 +1500,7 @@ class AccountMove(models.Model):
             ],
             "domain": [
                 ("x_type", "=", "debit-note"),
-                ("reversed_entry_id", "=", self.id),
+                ("debit_origin_id", "=", self.id),
             ],
             "context": {"default_type": "entry"},
             "target": "current",
@@ -1541,7 +1541,7 @@ class AccountMove(models.Model):
             ],
             "domain": [
                 ("x_type", "=", "self-bill-debit-note"),
-                ("reversed_entry_id", "=", self.id),
+                ("debit_origin_id", "=", self.id),
             ],
             "context": {"default_type": "entry"},
             "target": "current",
