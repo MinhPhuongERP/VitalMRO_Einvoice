@@ -5,7 +5,7 @@
 		<field name="name">account.move.credit.note.list</field>
 		<field name="model">account.move</field>
 		<field name="arch" type="xml">
-			<tree string="Credit Notes">
+			<tree string="Credit Notes" create="false">
 				<field name="name" />
 				<field name="partner_id" />
 				<field name="invoice_date" />
