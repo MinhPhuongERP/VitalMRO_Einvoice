@@ -1611,7 +1611,7 @@ class ConsolidateInvoice(models.Model):
             "type": "ir.actions.act_window",
             "name": "Bill's Debit Note Button",
             "res_model": "account.move",
-            "view_mode": "list,form",
+            "view_mode": "tree,form",
             "views": [
                 (
                     self.env.ref(

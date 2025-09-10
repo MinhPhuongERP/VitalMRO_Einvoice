@@ -1448,7 +1448,7 @@ class AccountMove(models.Model):
                     self.env.ref(
                         "a1_einvoice_to_gov.view_account_move_refund_note_list"
                     ).id,
-                    "list",
+                    "tree",
                 ),
                 (self.env.ref("account.view_move_form").id, "form"),
             ],
@@ -1471,7 +1471,7 @@ class AccountMove(models.Model):
                     self.env.ref(
                         "a1_einvoice_to_gov.view_account_move_refund_note_list"
                     ).id,
-                    "list",
+                    "tree",
                 ),
                 (self.env.ref("account.view_move_form").id, "form"),
             ],
@@ -1494,7 +1494,7 @@ class AccountMove(models.Model):
                     self.env.ref(
                         "a1_einvoice_to_gov.view_account_move_debit_note_list"
                     ).id,
-                    "list",
+                    "tree",
                 ),
                 (self.env.ref("account.view_move_form").id, "form"),
             ],
@@ -1535,7 +1535,7 @@ class AccountMove(models.Model):
                     self.env.ref(
                         "a1_einvoice_to_gov.view_account_move_bill_debit_note_list"
                     ).id,
-                    "list",
+                    "tree",
                 ),
                 (self.env.ref("account.view_move_form").id, "form"),
             ],
@@ -1558,7 +1558,7 @@ class AccountMove(models.Model):
                     self.env.ref(
                         "a1_einvoice_to_gov.view_account_move_bill_credit_note_list"
                     ).id,
-                    "list",
+                    "tree",
                 ),
                 (self.env.ref("account.view_move_form").id, "form"),
             ],
@@ -1581,7 +1581,7 @@ class AccountMove(models.Model):
                     self.env.ref(
                         "a1_einvoice_to_gov.view_account_move_bill_refund_note_list"
                     ).id,
-                    "list",
+                    "tree",
                 ),
                 (self.env.ref("account.view_move_form").id, "form"),
             ],
