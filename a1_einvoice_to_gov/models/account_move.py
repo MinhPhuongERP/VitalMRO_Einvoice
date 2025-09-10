@@ -2,7 +2,7 @@
 import base64
 import json
 import time
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, timedelta
 from hashlib import sha256
 
 import requests
@@ -1059,7 +1059,7 @@ class AccountMove(models.Model):
             ]
 
         if currency_code != "MYR":
-            currency_rate = self.env['res.currency.rate'].search([("currency_id", "=",self.currency_id.id), ("name", "=", self.invoice_date)])
+            currency_rate = self.env['res.currency.rate'].search([("currency_id", "=",self.currency_id.id)])
 
             if not currency_rate:
                 raise UserError(
@@ -1071,7 +1071,7 @@ class AccountMove(models.Model):
                 {
                     "SourceCurrencyCode": [{"_": currency_code}],
                     "TargetCurrencyCode": [{"_": "MYR"}],
-                    "CalculationRate": [{"_": currency_rate.inverse_company_rate }],
+                    "CalculationRate": [{"_": currency_rate.rate }],
                 }
             ]
         data["Invoice"][0]["InvoiceLine"] = invoice_line_data

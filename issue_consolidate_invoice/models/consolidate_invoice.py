@@ -295,6 +295,7 @@ class ConsolidateInvoice(models.Model):
                 })._calculate_lines_data()
     @api.onchange('move_invoice_ids')
     def _onchange_move_invoice_ids(self):
+        self.x_consolidate_line_ids =  [(5, 0, 0)]
         if self.move_invoice_ids:
             self.move_ids = self.move_invoice_ids
             self.move_bill_ids = [(5, 0, 0)]  # Clears
@@ -302,6 +303,7 @@ class ConsolidateInvoice(models.Model):
 
     @api.onchange('move_bill_ids')
     def _onchange_move_bill_ids(self):
+        self.x_consolidate_line_ids =  [(5, 0, 0)]
         if self.move_bill_ids:
             self.move_ids = self.move_bill_ids
             self.move_invoice_ids = [(5, 0, 0)]
@@ -309,6 +311,7 @@ class ConsolidateInvoice(models.Model):
 
     @api.onchange('adjustment_move_ids')
     def _onchange_adjustment_move_ids(self):
+        self.x_consolidate_line_ids =  [(5, 0, 0)]
         if self.adjustment_move_ids:
             self.move_ids = self.adjustment_move_ids
             self.move_invoice_ids = [(5, 0, 0)]

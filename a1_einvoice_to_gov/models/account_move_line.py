@@ -106,10 +106,6 @@ class AccountMoveLine(models.Model):
     @api.depends("move_id.partner_id", "product_id", "x_manual_classification_code")
     def _compute_classification_code(self):
         for record in self:
-            if record.product_id.manual_classification_code:
-                record.x_manual_classification_code = record.product_id.manual_classification_code
-            else:
-                record.x_manual_classification_code = ''
             partner_id = record.move_id.partner_id
             if partner_id and record.product_id:
                 if partner_id.country_id.code == "MY":

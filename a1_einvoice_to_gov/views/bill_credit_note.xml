@@ -5,13 +5,14 @@
 		<field name="name">account.move.bill.credit.note.list</field>
 		<field name="model">account.move</field>
 		<field name="arch" type="xml">
-			<tree string="Self-bill Credit Notes" create="false">> <field name="name" />
-                <field
+			<tree string="Self-bill Credit Notes" create="false">
+				<field name="name" />
+				<field
 					name="partner_id" />
-                <field name="invoice_date" />
-                <field
+				<field name="invoice_date" />
+				<field
 					name="amount_total" />
-                <field name="state" />
+				<field name="state" />
 			</tree>
 		</field>
 	</record>
