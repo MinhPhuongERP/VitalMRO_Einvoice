@@ -1056,7 +1056,8 @@ class AccountMove(models.Model):
             ]
 
         if currency_code != "MYR":
-            currency_rate = self.env['res.currency.rate'].search([("currency_id", "=",self.currency_id.id)])
+            currency_rate = self.env['res.currency.rate'].search([("currency_id", "=",self.currency_id.id),
+                                                                  ("name", "=", self.invoice_date)])
 
             if not currency_rate:
                 raise UserError(
