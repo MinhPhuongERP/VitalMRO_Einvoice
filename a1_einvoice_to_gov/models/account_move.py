@@ -1069,7 +1069,7 @@ class AccountMove(models.Model):
                 {
                     "SourceCurrencyCode": [{"_": currency_code}],
                     "TargetCurrencyCode": [{"_": "MYR"}],
-                    "CalculationRate": [{"_": currency_rate.rate }],
+                    "CalculationRate": [{"_": 1.0 / currency_rate.rate }],
                 }
             ]
         data["Invoice"][0]["InvoiceLine"] = invoice_line_data
