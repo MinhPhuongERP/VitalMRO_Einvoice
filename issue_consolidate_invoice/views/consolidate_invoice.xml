@@ -37,13 +37,13 @@
 						class="oe_highlight"
 						string="Send E-Invoice"
 						type="object"
-					attrs="{'invisible': [('x_einvoice_state', '=', 'valid')]}"
+						attrs="{'invisible': [('x_einvoice_state', '=', 'valid')]}"
 					/>
 					<button
 						name="action_open_wizard_cancel_reason"
 						string="Cancel E-Invoice"
 						type="object"
-					attrs="{'invisible': [('x_einvoice_state', '!=', 'valid')]}"
+						attrs="{'invisible': [('x_einvoice_state', '!=', 'valid')]}"
 					/>
 					<field
 						name="x_einvoice_state" widget="statusbar"
@@ -98,7 +98,7 @@
 						<field name="adjustment_move_ids"
 							string="Adjustment Moves"
 							widget="many2many_tags"
-							domain="[('x_type', '=', x_type),('x_einvoice_state', '=', 'draft') ]"
+							domain="[('x_type', '=', x_type),('state', '=', 'posted') ,('x_einvoice_state', '=', 'draft') ]"
 							attrs="{
 		'required': [('x_type', 'not in', ['out_invoice', 'in_invoice'])],
 		'invisible': [('x_type', 'in', ['out_invoice', 'in_invoice'])]
