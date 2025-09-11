@@ -908,10 +908,7 @@ class AccountMove(models.Model):
                     line.price_subtotal * sum(t["amount"] for t in line.tax_ids) / 100
             )
             if not self.x_is_consolidate_invoice:
-                if line.x_manual_classification_code:
-                    product_code = line.x_manual_classification_code
-                else:
-                    product_code = line.x_classification_code
+                product_code = line.x_classification_code
             else:
                 product_code = '004'
             item_data = {
