@@ -22,6 +22,7 @@
 		<field name="view_mode">tree,form</field>
 		<field name="view_id" ref="view_account_move_credit_note_list" />
 		<field name="domain">[('e_invoice_type_code','=','02')]</field>
+		<field name="context">{'create': False}</field>
 	</record>
 
 	<!-- Menu under Accounting → Customers -->
