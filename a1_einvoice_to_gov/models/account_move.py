@@ -868,6 +868,8 @@ class AccountMove(models.Model):
 
         currency_code = self.currency_id.display_name
         for line in self.invoice_line_ids:
+            if line.display_type in ['line_note', 'line_section']:
+                continue
             taxes_data = line.tax_ids.compute_all(
                 currency=line.move_id.currency_id,
                 price_unit=line.price_unit,
