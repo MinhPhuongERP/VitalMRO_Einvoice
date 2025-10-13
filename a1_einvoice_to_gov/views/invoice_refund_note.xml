@@ -5,7 +5,7 @@
 		<field name="name">account.move.refund.note.list</field>
 		<field name="model">account.move</field>
 		<field name="arch" type="xml">
-			<tree string="Debit Notes" create="false">
+			<tree string="Refund Notes" create="false">
 				<field name="name" />
 				<field
 					name="partner_id" />
@@ -19,12 +19,13 @@
 
 	<!-- Action filtering on type_bill -->
 	<record id="action_account_move_refund_note" model="ir.actions.act_window">
-		<field name="name">Debit Notes</field>
+		<field name="name">A1 Refund Notes</field>
 		<field name="res_model">account.move</field>
 		<field name="view_mode">tree,form</field>
 		<field name="view_id" ref="view_account_move_refund_note_list" />
-		<field name="domain">[('x_type','=','refund-note')]</field>
+		<field name="domain">[('move_type','=','in_refund')]</field>
 	</record>
+
 
 	<!-- Menu under Accounting → Customers -->
 	<menuitem
