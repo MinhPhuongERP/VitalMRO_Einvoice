@@ -19,13 +19,16 @@
 
 	<!-- Action filtering on type_bill -->
 	<record id="action_account_move_bill_credit_note" model="ir.actions.act_window">
-		<field name="name">Self Bill Credit Notes</field>
+		<field name="name">A1 Self Bill Credit Notes</field>
 		<field name="res_model">account.move</field>
 		<field name="view_mode">tree,form</field>
 		<field name="view_id" ref="view_account_move_bill_credit_note_list" />
 		<field name="domain">[('x_type','=','self-bill-credit-note')]</field>
 	</record>
 
+	<record id="account.menu_action_move_out_refund_type" model="ir.ui.menu">
+		<field name="active">False</field>
+	</record>
 	<!-- Menu under Accounting → Customers -->
 	<menuitem
 		id="menu_account_move_bill_credit_note"

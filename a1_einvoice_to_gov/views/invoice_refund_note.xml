@@ -19,7 +19,7 @@
 
 	<!-- Action filtering on type_bill -->
 	<record id="action_account_move_refund_note" model="ir.actions.act_window">
-		<field name="name">Refund Notes</field>
+		<field name="name">A1 Refund Notes</field>
 		<field name="res_model">account.move</field>
 		<field name="view_mode">tree,form</field>
 		<field name="view_id" ref="view_account_move_refund_note_list" />
