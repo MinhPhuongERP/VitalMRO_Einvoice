@@ -673,7 +673,7 @@ class AccountMove(models.Model):
             )
 
         country_subentity_code = (
-            partner.state_id.einvois_code if partner.state_id.einvois_code else "NA"
+            partner.state_id.einvois_code if partner.state_id.einvois_code else "17"
         )
         if partner.identification_type == "PASSPORT" and partner.country_id.id != 157:
             partner_vat = "EI00000000020" if is_invoice else "EI00000000030"

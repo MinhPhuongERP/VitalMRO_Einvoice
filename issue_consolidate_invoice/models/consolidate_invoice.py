@@ -1112,7 +1112,7 @@ class ConsolidateInvoice(models.Model):
             )
 
         country_subentity_code = (
-            partner.state_id.einvois_code if partner.state_id.einvois_code else "NA"
+            partner.state_id.einvois_code if partner.state_id.einvois_code else "17"
         )
         partner_vat = "NA"
         if partner.identification_type == "PASSPORT" and partner.country_id.id != 157:
