@@ -31,7 +31,7 @@
 	<menuitem
 		id="menu_account_move_refund_note"
 		name="Refund Notes"
-		parent="account.menu_finance_receivables"
+		parent="account.menu_finance_payables"
 		action="action_account_move_refund_note"
 		sequence="10" />
 </odoo>
