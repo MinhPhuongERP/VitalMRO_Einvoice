@@ -1559,7 +1559,7 @@ class AccountMove(models.Model):
     def action_view_credit_note(self):
         return {
             "type": "ir.actions.act_window",
-            "name": "Invoice's Debit Note ButtonEntries",
+            "name": "Invoice's Credit Note Button Entries",
             "res_model": "account.move",
             "view_mode": "tree,form",
             "views": [
@@ -1567,7 +1567,7 @@ class AccountMove(models.Model):
                 (self.env.ref("account.view_move_form").id, "form"),
             ],
             "domain": [
-                ("x_type", "=", "credit-note"),
+                # ("x_type", "=", "credit-note"),
                 ("reversed_entry_id", "=", self.id),
             ],
             "context": {"default_type": "entry"},
