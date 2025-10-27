@@ -54,11 +54,16 @@ class AccountMove(models.Model):
 
     def _get_last_sequence(self, relaxed=False, lock=True):
         last_sequence = super()._get_last_sequence()
+
         if (
-                self.journal_id.debit_sequence
-                and self.debit_origin_id
-                and self.move_type in ("in_invoice", "out_invoice")
+            self.journal_id.debit_sequence
+            and self.debit_origin_id
+            and self.move_type in ("in_invoice", "out_invoice")
         ):
+            if not last_sequence:
+                return self._get_starting_sequence()
+
             if not last_sequence.startswith("D"):
                 last_sequence = "D" + last_sequence
+
         return last_sequence

@@ -42,12 +42,12 @@ class AdjustmentBill(models.TransientModel):
 
         # map wizard choice to move_type
         if self.type_bill == "self-bill-credit-note":
-            defaults["type"] = "in_refund"
+            defaults["move_type"] = "in_refund"
             defaults["e_invoice_type_code"] = "12"
             defaults["reversed_entry_id"] = self.move_id.id
 
         elif self.type_bill == "self-bill-refund-note":
-            defaults["type"] = "in_refund"
+            defaults["move_type"] = "in_refund"
             defaults["e_invoice_type_code"] = "14"
             defaults["reversed_entry_id"] = self.move_id.id
 
