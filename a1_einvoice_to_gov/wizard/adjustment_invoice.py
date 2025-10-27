@@ -35,11 +35,11 @@ class AdjustmentInvoice(models.TransientModel):
             defaults["e_invoice_type_code"] = "03"
             defaults["debit_origin_id"] = self.move_id.id
         elif type_invoice == "credit-note":
-            defaults["type"] = "out_refund"
+            defaults["move_type"] = "out_refund"
             defaults["e_invoice_type_code"] = "02"
             defaults["reversed_entry_id"] = self.move_id.id
         else:
-            defaults["type"] = "out_refund"
+            defaults["move_type"] = "out_refund"
             defaults["e_invoice_type_code"] = "04"
             defaults["reversed_entry_id"] = self.move_id.id
 
