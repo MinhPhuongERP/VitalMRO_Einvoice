@@ -2,13 +2,14 @@
 import base64
 import json
 import time
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from hashlib import sha256
 
 import requests
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+
 from ...a1_einvoice_config.utils.const_params import api_url, share_url
 
 COUNTRY_CODE_MAP = {
@@ -420,6 +421,15 @@ class AccountMove(models.Model):
         string="Bill refund note count", compute="_compute_bill_refund_note_count"
     )
 
+    x_custom_import_form = fields.Char(
+        string="Reference Number of Customs Form"
+    )
+    x_is_import_good = fields.Boolean(
+        string="Is Import Good?",
+        store=True
+    )
+
+
     def _compute_bill_debit_note_count(self):
         """
         Calculates the number of related debit notes for each move.
@@ -449,7 +459,6 @@ class AccountMove(models.Model):
                     ("debit_origin_id", "=", move.id),
                     ("type", "=", "out_invoice"),
                     "|",
-                    ("x_type", "=", "debit-note"),
                     ("x_type", "=", False),
                 ]
                 count = self.env["account.move"].search_count(domain)
@@ -953,7 +962,11 @@ class AccountMove(models.Model):
             "Invoice": [
                 {
                     "ID": [{"_": self.name}],
-                    "IssueDate": [{"_": str(self.invoice_date)[0:10]}],
+                    "IssueDate": [
+                        {"_": date.today().strftime("%Y-%m-%d")} if self.x_is_import_good
+                        else {"_": str(self.invoice_date)[0:10]}
+                    ],
+
                     "IssueTime": [
                         {"_": f"{str(datetime.now()).split(' ')[1].split('.')[0]}Z"}
                     ],
@@ -1005,6 +1018,22 @@ class AccountMove(models.Model):
                 }
             ],
         }
+        if self.x_is_import_good:
+            data["Invoice"][0]["AdditionalDocumentReference"] = [
+                {
+                  "ID": [
+                    {
+                      "_": self.x_custom_import_form if self.x_custom_import_form else ""
+                    }
+                  ],
+                  "DocumentType": [
+                    {
+                      "_": "CustomsImportForm"
+                    }
+                  ]
+                },
+            ]
+
         data["Invoice"][0]["InvoiceLine"] = invoice_line_data
 
         # type 02, 03, 12, 13 is debit note or credit note
