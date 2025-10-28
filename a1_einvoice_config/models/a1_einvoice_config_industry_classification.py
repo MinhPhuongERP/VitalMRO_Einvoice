@@ -2,6 +2,8 @@
 
 from odoo import api, fields, models
 
+from odoo.exceptions import ValidationError
+
 
 class A1EinvoiceConfigIndustryClassification(models.Model):
     """
@@ -30,3 +32,22 @@ class A1EinvoiceConfigIndustryClassification(models.Model):
     def _compute_display_name(self):
         for classification in self:
             classification.display_name = f"{classification.code} {classification.name}"
+
+
+    @api.model
+    def name_search(self, name='', args=None, operator='ilike', limit=100):
+        args = args or []
+        domain = []
+        if name:
+            # 支持通过 name 或 email 搜索
+            domain = ['|', ('name', operator, name), ('code', operator, name)]
+        records = self.search(domain + args, limit=limit)
+        return records.name_get()
+
+    @api.constrains('code')
+    def _check_code_unique(self):
+        for record in self:
+            if record.code:
+                dup = self.search([('code', '=', record.code), ('id', '!=', record.id)], limit=1)
+                if dup:
+                    raise ValidationError("Code %s 已存在，必须唯一！" % record.code)
