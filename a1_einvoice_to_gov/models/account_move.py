@@ -366,11 +366,6 @@ class AccountMove(models.Model):
         readonly=True,
     )
 
-    x_custom_form_reference = fields.Char(
-        string="Customs Form Reference Number",
-        help="Reference Number of Customs Form No.1, 9, etc.",
-    )
-
     x_type = fields.Selection(
         [
             ("self-bill-refund-note", "Self-bill Refund Note"),
@@ -422,7 +417,7 @@ class AccountMove(models.Model):
     )
 
     x_custom_import_form = fields.Char(
-        string="Reference Number of Customs Form"
+        string="Customs Form Reference Number"
     )
     x_is_import_good = fields.Boolean(
         string="Is Import Good?",
@@ -459,6 +454,7 @@ class AccountMove(models.Model):
                     ("debit_origin_id", "=", move.id),
                     ("type", "=", "out_invoice"),
                     "|",
+                    ("x_type", "=", "debit-note"),
                     ("x_type", "=", False),
                 ]
                 count = self.env["account.move"].search_count(domain)
@@ -1175,7 +1171,6 @@ class AccountMove(models.Model):
                         "x_submission_uid": response["acceptedDocuments"][0]["uuid"],
                     }
                 )
-                rec.action_get_submission_detail()
             rejected = response.get("rejectedDocuments") or []
             if rejected:
                 err = rejected[0].get("error", {})
@@ -1198,12 +1193,9 @@ class AccountMove(models.Model):
                 )
             return {
                 "type": "ir.actions.client",
-                "tag": "display_notification",
-                "params": {
-                    "title": _("E-Invoice Sent"),
-                    "type": "success",
-                },
+                "tag": "reload",
             }
+
 
     def action_cancel(self):
         api_config_id = self.env["api.myinvoice.config"].search(

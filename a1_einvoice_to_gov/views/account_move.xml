@@ -221,7 +221,6 @@
 							<field name="x_display_tax_exemption_reason"
 								invisible="1" />
 							<field name="x_exemption_reason" />
-							<field name="x_custom_form_reference" />
 							<field name="x_type" invisible="1" />
 						</group>
 						<group>
