@@ -18,6 +18,13 @@
 		<field name="inherit_id" ref="account.view_account_invoice_filter" />
 		<field name="arch" type="xml">
 			<xpath expr="//filter[@name='draft']" position="after">
+				<filter string="Invoices To Consolidate (pass 72 hours submission)"
+					name="invoice_to_consolidate_72h"
+					domain="['&amp;', '&amp;', ('move_type', '=', 'out_invoice'), ('state', '=', 'posted'), ('x_einvoice_state', '=', 'draft')]"
+					help="Filter the invoices that haven't sent to portal and invoice that pass 72 hours date" />
+
+			</xpath>
+			<xpath expr="//filter[@name='draft']" position="after">
 				<filter string="Invoices To Consolidate"
 					name="invoice_to_consolidate"
 					domain="['&amp;', '&amp;', ('move_type', '=', 'out_invoice'), ('state', '=', 'posted'), ('x_einvoice_state', '=', 'draft'), '|', ('partner_id.vat', '=', 'NA'), ('partner_id.identification_number', '=', 'NA')]"
