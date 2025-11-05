@@ -370,7 +370,6 @@ class ConsolidateInvoice(models.Model):
                     raise ValidationError(
                         _(f"Move {move_id.name} has been consolidated. Please remove it from your Move or remove the {move_id.name} move in the consolidate invoice")
                     )
-
         for record in self:
             # Remove consolidate line when move_ids change
             record.x_consolidate_line_ids =  [(5, 0, 0)]
@@ -388,101 +387,7 @@ class ConsolidateInvoice(models.Model):
                     move_info = self.env["account.move"].browse(move_id)
                     if move_info.state != 'posted':
                         continue
-
-                    consolidate_lines_data[move_info.name[-3:]] = move_info.invoice_line_ids.ids
-                # Sort the consolidate_lines_data by key (receipt_uuid), still unsequenced by line order
-                # Example after sorting:
-                # {
-                #     "0001": [1, 3, 2, 4],
-                #     "0011": [1, 3, 2, 4],
-                #     "0012": [1, 3, 2, 4],
-                # }
-                sorted_consolidate_lines_data = {
-                    key: consolidate_lines_data[key]
-                    for key in sorted(consolidate_lines_data)
-                }
-
-                # Get the keys of the consolidate_lines_data above and get it keys
-                keys = list(sorted_consolidate_lines_data.keys())
-                if keys == []:
-                    return []
-
-                # Create a sequences for for the sorted key
-                # Create sequences based on consecutive sorted keys (e.g. UUIDs like 0001, 0011, 0012, 0023,0024 will form a sequence)
-                # The result will be a list of index ranges representing grouped keys, e.g. [[0], [1,2], [3, 4]]
-                result = []
-                x_start = int(keys[0])
-                x_end = int(keys[0])
-                x_start_key = 0
-                x_end_key = 0
-                key = 1
-                for n in keys[1:]:
-                    n = int(n)
-                    if n == x_end + 1:
-                        x_end_key = key
-                        x_end = n
-                    else:
-                        if x_start == x_end:
-                            result.append([x_start_key])
-                        else:
-                            result.append([x_start_key, x_end_key])
-                        x_start = n
-                        x_end = n
-                        x_start_key = x_end_key = key
-                    key += 1
-                if x_start == x_end:
-                    result.append([x_start_key])
-                else:
-                    result.append([x_start_key, x_end_key])
-                consolidate_sequences = result
-
-                # now group the consolidate_lines_data that follow the consolidate_sequence that calculated above
-                sequenced_dict = {}
-                for sequence in consolidate_sequences:
-                    start = sequence[0]
-                    if len(sequence) > 1:
-                        is_single_sequence = False
-                        end = sequence[1]
-                    else:
-                        is_single_sequence = True
-                        end = sequence[0]
-                    # Slice the sorted_consolidate_lines_data to extract a sub-dictionary matching the current sequence range
-                    # For example, if sequence = [0, 2], then:
-                    # sliced_dict = {
-                    #     "0000": [...],
-                    #     "0001": [...],
-                    #     "0002": [...],
-                    # }
-                    # sequence = [10,11], then:
-                    # sliced_dict = {
-                    #     "0010": [...],
-                    #     "0011": [...],
-                    # }
-                    sliced_dict = dict(
-                        islice(sorted_consolidate_lines_data.items(), start, end + 1)
-                    )
-                    sequenced_dict_value = []
-                    if is_single_sequence:
-                        sequence_key = str(next(iter(sliced_dict)))
-                    else:
-                        keys_list = list(sliced_dict.keys())
-                        sequence_key = f"{keys_list[0]} - {keys_list[-1]}"
-                    for key, list_value in sliced_dict.items():
-                        for value in list_value:
-                            sequenced_dict_value.append(value)
-                    sequenced_dict[sequence_key] = sequenced_dict_value
-
-                # After we have sequenced dict that like this:
-                # sequenced_dict = {"001-003": [1,2,3,4,5], "005": [3,41,8,4], "0012-0023": [3,4,62,23]}
-                # Example:
-                # sequenced_dict = {
-                #     "001-003": [1, 2, 3, 4, 5],
-                #     "005": [3, 41, 8, 4],
-                #     "0012-0023": [3, 4, 62, 23],
-                # }
-                # Now, create virtual invoice lines — these are not saved to the database,
-                # but used temporarily for display purposes only in the form view
-                # Clear the existing "Virtual lines" of consolidate_invoice_line model
+                    consolidate_lines_data[move_info.name] = move_info.invoice_line_ids.ids
 
                 record.x_consolidate_line_ids = [(5, 0, 0)]
                 lines_to_create = []
@@ -492,7 +397,7 @@ class ConsolidateInvoice(models.Model):
                 record.consolidate_price = 0
 
                 # Loops through sequence and create consolidate.invoice.line "virtual" records
-                for sequence, move_ids in sequenced_dict.items():
+                for sequence, move_ids in consolidate_lines_data.items():
                     consolidate_invoice_line_data = {
                         "description": "",
                         "discount": 0,
@@ -618,6 +523,267 @@ class ConsolidateInvoice(models.Model):
                     lines_to_create.append((0, 0, consolidate_invoice_line_data))
                     # Create virtual line
                 record.x_consolidate_line_ids = lines_to_create
+
+
+    # @api.onchange("move_ids")
+    # def _calculate_lines_data(self):
+    #     for rec in self:
+    #         for move_id in rec.move_ids:
+    #             #check if moves have consolidated yet 
+    #             a1_rec_original = rec.x_original_consolidate.id
+    #             a1_move_original = move_id.x_original_consolidate.ids
+    #             if move_id.x_original_consolidate != self and move_id.x_type in ['out_invoice', 'in_invoice']:
+    #                 raise ValidationError(
+    #                     _(f"Move {move_id.name} has been consolidated. Please remove it from your Move or remove the {move_id.name} move in the consolidate invoice")
+    #                 )
+    #
+    #     for record in self:
+    #         # Remove consolidate line when move_ids change
+    #         record.x_consolidate_line_ids =  [(5, 0, 0)]
+    #         if record.move_ids:
+    #             # Build consolidate_lines_data: an unsorted and unsequenced dictionary
+    #             # Example:
+    #             # {
+    #             #     "0012": [1, 3, 2, 4],
+    #             #     "0001": [1, 3, 2, 4],
+    #             #     "0011": [1, 3, 2, 4],
+    #             # }
+    #             consolidate_lines_data = {}
+    #             move_ids = record.move_ids.ids
+    #             for move_id in move_ids:
+    #                 move_info = self.env["account.move"].browse(move_id)
+    #                 if move_info.state != 'posted':
+    #                     continue
+    #
+    #                 consolidate_lines_data[move_info.name[-3:]] = move_info.invoice_line_ids.ids
+    #             # Sort the consolidate_lines_data by key (receipt_uuid), still unsequenced by line order
+    #             # Example after sorting:
+    #             # {
+    #             #     "0001": [1, 3, 2, 4],
+    #             #     "0011": [1, 3, 2, 4],
+    #             #     "0012": [1, 3, 2, 4],
+    #             # }
+    #             sorted_consolidate_lines_data = {
+    #                 key: consolidate_lines_data[key]
+    #                 for key in sorted(consolidate_lines_data)
+    #             }
+    #
+    #             # Get the keys of the consolidate_lines_data above and get it keys
+    #             keys = list(sorted_consolidate_lines_data.keys())
+    #             if keys == []:
+    #                 return []
+    #
+    #             # Create a sequences for for the sorted key
+    #             # Create sequences based on consecutive sorted keys (e.g. UUIDs like 0001, 0011, 0012, 0023,0024 will form a sequence)
+    #             # The result will be a list of index ranges representing grouped keys, e.g. [[0], [1,2], [3, 4]]
+    #             result = []
+    #             x_start = int(keys[0])
+    #             x_end = int(keys[0])
+    #             x_start_key = 0
+    #             x_end_key = 0
+    #             key = 1
+    #             for n in keys[1:]:
+    #                 n = int(n)
+    #                 if n == x_end + 1:
+    #                     x_end_key = key
+    #                     x_end = n
+    #                 else:
+    #                     if x_start == x_end:
+    #                         result.append([x_start_key])
+    #                     else:
+    #                         result.append([x_start_key, x_end_key])
+    #                     x_start = n
+    #                     x_end = n
+    #                     x_start_key = x_end_key = key
+    #                 key += 1
+    #             if x_start == x_end:
+    #                 result.append([x_start_key])
+    #             else:
+    #                 result.append([x_start_key, x_end_key])
+    #             consolidate_sequences = result
+    #
+    #             # now group the consolidate_lines_data that follow the consolidate_sequence that calculated above
+    #             sequenced_dict = {}
+    #             for sequence in consolidate_sequences:
+    #                 start = sequence[0]
+    #                 if len(sequence) > 1:
+    #                     is_single_sequence = False
+    #                     end = sequence[1]
+    #                 else:
+    #                     is_single_sequence = True
+    #                     end = sequence[0]
+    #                 # Slice the sorted_consolidate_lines_data to extract a sub-dictionary matching the current sequence range
+    #                 # For example, if sequence = [0, 2], then:
+    #                 # sliced_dict = {
+    #                 #     "0000": [...],
+    #                 #     "0001": [...],
+    #                 #     "0002": [...],
+    #                 # }
+    #                 # sequence = [10,11], then:
+    #                 # sliced_dict = {
+    #                 #     "0010": [...],
+    #                 #     "0011": [...],
+    #                 # }
+    #                 sliced_dict = dict(
+    #                     islice(sorted_consolidate_lines_data.items(), start, end + 1)
+    #                 )
+    #                 sequenced_dict_value = []
+    #                 if is_single_sequence:
+    #                     sequence_key = str(next(iter(sliced_dict)))
+    #                 else:
+    #                     keys_list = list(sliced_dict.keys())
+    #                     sequence_key = f"{keys_list[0]} - {keys_list[-1]}"
+    #                 for key, list_value in sliced_dict.items():
+    #                     for value in list_value:
+    #                         sequenced_dict_value.append(value)
+    #                 sequenced_dict[sequence_key] = sequenced_dict_value
+    #
+    #             # After we have sequenced dict that like this:
+    #             # sequenced_dict = {"001-003": [1,2,3,4,5], "005": [3,41,8,4], "0012-0023": [3,4,62,23]}
+    #             # Example:
+    #             # sequenced_dict = {
+    #             #     "001-003": [1, 2, 3, 4, 5],
+    #             #     "005": [3, 41, 8, 4],
+    #             #     "0012-0023": [3, 4, 62, 23],
+    #             # }
+    #             # Now, create virtual invoice lines — these are not saved to the database,
+    #             # but used temporarily for display purposes only in the form view
+    #             # Clear the existing "Virtual lines" of consolidate_invoice_line model
+    #
+    #             record.x_consolidate_line_ids = [(5, 0, 0)]
+    #             lines_to_create = []
+    #             # Initiate total_tax_amount, total_price_sub_total, total_price
+    #             record.consolidate_tax_amount = 0
+    #             record.consolidate_subtotal = 0
+    #             record.consolidate_price = 0
+    #
+    #             # Loops through sequence and create consolidate.invoice.line "virtual" records
+    #             for sequence, move_ids in sequenced_dict.items():
+    #                 consolidate_invoice_line_data = {
+    #                     "description": "",
+    #                     "discount": 0,
+    #                     "tax_amount": 0,
+    #                     "price_subtotal": 0,
+    #                     "price_total": 0,
+    #                     "price_unit": 0,
+    #                     "tax_rate": 0,
+    #                     "tax_rate": 0,
+    #                     "x_sale_tax_amount": 0,
+    #                     "x_service_tax_amount": 0,
+    #                     "x_tourism_tax_amount": 0,
+    #                     "x_high_value_goods_tax_amount": 0,
+    #                     "x_low_value_goods_tax_amount": 0,
+    #                     "x_not_applicaple_tax_amount": 0,
+    #                     "x_tax_exemtion_amount": 0,
+    #                 }
+    #                 account_move_line_instance = self.env["account.move.line"]
+    #                 for id in move_ids:
+    #                     line_data = account_move_line_instance.search([("id", "=", id)], limit=1)
+    #                     # line_data = account_move_line_instance.browse(id)
+    #                     discounted_price_unit = line_data.price_unit * (
+    #                         1 - (line_data.discount or 0.0) / 100.0
+    #                     )
+    #
+    #                     currency_code = line_data.currency_id.display_name
+    #                     if currency_code != "MYR":
+    #                         inverse_rate = line_data.move_id.currency_id.rate
+    #                         line_price_unit = line_data.price_unit * inverse_rate
+    #                         line_price_subtotal = line_data.price_subtotal* inverse_rate
+    #                         line_price_total = line_data.price_total * inverse_rate
+    #                     else: 
+    #                         line_price_unit = line_data.price_unit
+    #                         line_price_subtotal = line_data.price_subtotal
+    #                         line_price_total = line_data.price_total
+    #
+    #                     line_total_tax_amount = line_price_total - line_price_subtotal
+    #                     line_discount_amount = (
+    #                         line_price_unit
+    #                         * line_data.quantity
+    #                         * line_data.discount
+    #                         / 100
+    #                     )
+    #                     taxes_data = line_data.tax_ids.compute_all(
+    #                         price_unit=discounted_price_unit,
+    #                         currency=line_data.move_id.currency_id,
+    #                         quantity=line_data.quantity,
+    #                         partner=line_data.partner_id,
+    #                         product=line_data.product_id,
+    #                         is_refund=line_data.move_id.move_type
+    #                         in ("out_refund", "in_refund"),
+    #                     )
+    #                     # Calculate the ammount of every tax types and put it in the "virtual" line of "consolidate invoice line" model
+    #                     for tax in taxes_data["taxes"]:
+    #                         tax_data = self.env["account.tax"].browse(tax["id"])
+    #                         tax_type = tax_data.x_my_tax_type
+    #                         tax_amount = tax["amount"]
+    #                         if tax_type == "01":
+    #                             consolidate_invoice_line_data[
+    #                                 "x_sale_tax_amount"
+    #                             ] += tax_amount
+    #                         elif tax_type == "02":
+    #                             consolidate_invoice_line_data[
+    #                                 "x_service_tax_amount"
+    #                             ] += tax_amount
+    #                         elif tax_type == "03":
+    #                             consolidate_invoice_line_data[
+    #                                 "x_tourism_tax_amount"
+    #                             ] += tax_amount
+    #                         elif tax_type == "04":
+    #                             consolidate_invoice_line_data[
+    #                                 "x_high_value_goods_tax_amount"
+    #                             ] += tax_amount
+    #                         elif tax_type == "05":
+    #                             consolidate_invoice_line_data[
+    #                                 "x_low_value_goods_tax_amount"
+    #                             ] += tax_amount
+    #                         elif tax_type == "06":
+    #                             consolidate_invoice_line_data[
+    #                                 "x_not_applicaple_tax_amount"
+    #                             ] += tax_amount
+    #                         elif tax_type == "E":
+    #                             consolidate_invoice_line_data[
+    #                                 "x_tax_exemtion_amount"
+    #                             ] += tax_amount
+    #                     # consolidate_invoice_line_data[""]
+    #                     # pass line data to the "Virtual line"
+    #                     consolidate_invoice_line_data["description"] = sequence
+    #                     consolidate_invoice_line_data["quantity"] = 1
+    #                     consolidate_invoice_line_data["tax_rate"] += (
+    #                         line_total_tax_amount / line_price_subtotal * 100
+    #                         if line_price_subtotal
+    #                         else 0.0
+    #                     )
+    #                     consolidate_invoice_line_data[
+    #                         "discount"
+    #                     ] += line_discount_amount
+    #                     consolidate_invoice_line_data[
+    #                         "tax_amount"
+    #                     ] += line_total_tax_amount
+    #
+    #                     consolidate_invoice_line_data[
+    #                         "price_unit"
+    #                     ] += line_price_subtotal
+    #                     consolidate_invoice_line_data[
+    #                         "price_subtotal"
+    #                     ] += line_price_subtotal
+    #                     consolidate_invoice_line_data["price_total"] += line_price_total
+    #
+    #                     """
+    #                     After we show the consolidate lines data, we will calculate the total subtotal, total tax amount and total price of those lines
+    #                     """
+    #                     self.consolidate_price += line_price_total
+    #                     self.consolidate_subtotal += line_price_subtotal
+    #                     self.consolidate_tax_amount += line_total_tax_amount
+    #                 consolidate_invoice_line_data["tax_rate"] = (
+    #                     consolidate_invoice_line_data["tax_amount"]
+    #                     / consolidate_invoice_line_data["price_subtotal"]
+    #                     * 100
+    #                     if consolidate_invoice_line_data["price_subtotal"]
+    #                     else 0.0
+    #                 )
+    #                 lines_to_create.append((0, 0, consolidate_invoice_line_data))
+    #                 # Create virtual line
+    #             record.x_consolidate_line_ids = lines_to_create
 
     @api.model
     def create(self, vals):
@@ -1112,7 +1278,7 @@ class ConsolidateInvoice(models.Model):
             )
 
         country_subentity_code = (
-            partner.state_id.einvois_code if partner.state_id.einvois_code else "17"
+            partner.state_id.einvois_code if partner.state_id.einvois_code else "NA"
         )
         partner_vat = "NA"
         if partner.identification_type == "PASSPORT" and partner.country_id.id != 157:
