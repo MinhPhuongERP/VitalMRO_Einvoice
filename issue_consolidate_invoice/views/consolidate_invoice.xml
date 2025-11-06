@@ -102,10 +102,22 @@
 		'invisible': [('x_type', 'not in', ['refund-note','debit-note','credit-note','self-bill-refund-note','self-bill-debit-note','self-bill-credit-note'])]
 	}" />
 
+						<!-- 					<field name="adjustment_move_ids" -->
+						<!-- 						string="Adjustment Moves" -->
+						<!-- 						widget="many2many_tags" -->
+						<!-- 						domain="[('x_type', '=', x_type),('state', '=',
+						'posted') ,('x_einvoice_state', '=', 'draft') ]" -->
+						<!-- 						attrs="{ -->
+						<!-- 	'required': [('x_type', 'not in',
+						['out_invoice', 'in_invoice'])], -->
+						<!-- 	'invisible': [('x_type', 'in', ['out_invoice',
+						'in_invoice'])] -->
+						<!-- }" -->
+						<!-- 					/> -->
 						<field name="adjustment_move_ids"
 							string="Adjustment Moves"
 							widget="many2many_tags"
-							domain="[('x_type', '=', x_type),('state', '=', 'posted') ,('x_einvoice_state', '=', 'draft') ]"
+							domain="[('move_type', 'in', ['out_refund', 'in_refund']),('state', '=', 'posted') ,('x_einvoice_state', '=', 'draft') ]"
 							attrs="{
 		'required': [('x_type', 'not in', ['out_invoice', 'in_invoice'])],
 		'invisible': [('x_type', 'in', ['out_invoice', 'in_invoice'])]
