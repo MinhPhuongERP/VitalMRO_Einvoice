@@ -1626,7 +1626,6 @@ class ConsolidateInvoice(models.Model):
             response = requests.put(url, headers=headers, data=payload)
             response.raise_for_status()
             self.x_einvoice_state = "cancel"
-            self.action_get_submission_detail()
 
         except requests.exceptions.RequestException as e:
             error_message = f"Request failed: {str(e)}"
