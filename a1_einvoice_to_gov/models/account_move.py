@@ -429,6 +429,11 @@ class AccountMove(models.Model):
        readonly=False,
        help="Status of the invoice…",
     )
+    x_einvoice_email_sent = fields.Boolean(
+        string="E-Invoice Email Sent",
+        default=False,
+        copy=False,
+    )
 
     @api.depends('invoice_line_ids.x_classification_code')
     def _compute_is_import_good(self):
@@ -1336,6 +1341,8 @@ class AccountMove(models.Model):
         headers = {"Authorization": "Bearer %s" % access_token}
         time.sleep(3)
         response = requests.request("GET", url, headers=headers, data=payload)
+        if not response:
+            return
         json_result = response.json()
         self.create_einvoice_log(
             url,
@@ -1364,21 +1371,24 @@ class AccountMove(models.Model):
                     if document_status == "Submitted":
                         self.x_einvoice_state = "submit"
                     elif document_status == "Valid":
-                        self.write(
-                            {
-                                "x_validation_time": datetime.strptime(
-                                    json_result["dateTimeValidated"],
-                                    "%Y-%m-%dT%H:%M:%SZ",
-                                ),
-                                "x_einvoice_state": "valid",
-                                "x_my_einvoice_longid": json_result["longId"],
-                                "x_my_einvoice_link_to_portal": f"https://{share_url}/{self.x_submission_uid}/share/{json_result['longId']}",
-                            }
-                        )
-                        try:
+                        values = {
+                            "x_validation_time": datetime.strptime(
+                                json_result["dateTimeValidated"],
+                                "%Y-%m-%dT%H:%M:%SZ",
+                            ),
+                            "x_einvoice_state": "valid",
+                            "x_my_einvoice_longid": json_result["longId"],
+                            "x_my_einvoice_link_to_portal": (
+                                f"https://{share_url}/{self.x_submission_uid}/share/{json_result['longId']}"
+                            ),
+                        }
+
+                        # Chỉ gửi email 1 lần duy nhất
+                        if not self.x_einvoice_email_sent:
                             self.action_send_email()
-                        except Exception:
-                            pass
+                            values["x_einvoice_email_sent"] = True
+
+                        self.write(values)
                     elif document_status == "Invalid":
                         self.write(
                             {
